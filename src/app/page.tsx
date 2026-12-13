@@ -1,5 +1,6 @@
 "use client";
 
+import { ImportMap } from "@/features/import/ImportMap";
 import { SearchBox } from "@/features/library/SearchBox";
 import { useMaps } from "@/features/library/useMaps";
 import { useFilters } from "@/features/library/useFilters";
@@ -20,7 +21,7 @@ export default function Home() {
   return <>
     <header className="site-header"><div className="header-inner"><Logo/><nav aria-label="Main navigation"><button className={scope === "discover" ? "nav-link active" : "nav-link"} onClick={() => changeScope("discover")}>Discover</button><button className={scope === "mine" ? "nav-link active" : "nav-link"} onClick={() => changeScope("mine")}>My maps</button><button className="nav-link how-link" onClick={() => setAbout(true)}>How it works <ArrowUpRight size={13}/></button></nav><button className="button dark header-create" onClick={() => setCreate(true)}><Plus size={16}/> New rabbit hole</button></div></header>
     <main className="home-main">
-      {scope === "discover" ? <ExploreIntro maps={maps} onCreate={() => setCreate(true)}/> : <section className="workspace-intro"><div className="eyebrow">YOUR CORNER OF THE INTERNET</div><h1>A place for your<br/><em>unfinished questions.</em></h1><p>Your maps are saved on the server. This browser’s cookie gives you access. Clearing cookies can lock you out.</p></section>}
+      {scope === "discover" ? <ExploreIntro maps={maps} onCreate={() => setCreate(true)}/> : <section className="workspace-intro"><div className="eyebrow">YOUR CORNER OF THE INTERNET</div><h1>A place for your<br/><em>unfinished questions.</em></h1><p>Your maps are saved on the server. This browser’s cookie gives you access. Clearing cookies can lock you out. Export a JSON backup before switching browsers.</p><ImportMap/></section>}
       <section className="explore-section" id="explore"><div className="section-heading"><div><div className="eyebrow section-kicker">{scope === "mine" ? "KEEP THE THREAD GOING" : "A FEW PLACES TO GET LOST"}</div><h2>{scope === "mine" ? "Your rabbit holes" : "Find your next rabbit hole"}<span className="hand-star">✳</span></h2></div><SearchBox value={search} onChange={setSearch} /></div>
       <div className="filter-row" aria-label="Filter by category">{["All topics", ...categories].map(item => <button key={item} className={`filter-chip ${category === item ? "selected" : ""}`} onClick={() => setCategory(item)} aria-pressed={category === item}>{item === "All topics" && <Compass size={14}/>} {item}</button>)}<span className="result-count" role="status" aria-live="polite">{loading ? "Finding connections…" : `${maps.length} ${maps.length === 1 ? "map" : "maps"} ${hasMore ? "shown" : "to explore"}`}</span></div>
       <Results results={results} scope={scope} filtered={Boolean(search.trim()) || category !== "All topics"}
