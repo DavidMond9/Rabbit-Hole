@@ -36,6 +36,11 @@ test("mobile discovery and graph controls fit the viewport", async ({ page }, in
   await expect(page.getByRole("button", { name: "Remix this map" })).toBeInViewport({ ratio: 0.98 });
   await expect(page.getByRole("button", { name: "Export map" })).toBeInViewport();
   await page.screenshot({ path: info.outputPath("phone-map.png") });
+  const links = page.getByRole("navigation", { name: "Connected topics" });
+  await links.getByRole("button", { name: "Hydrothermal vents" }).click();
+  await expect(page.getByRole("heading", { name: "Hydrothermal vents" })).toBeFocused();
+  await links.getByRole("button", { name: "The deep ocean" }).click();
+  await expect(page.getByRole("heading", { name: "The deep ocean" })).toBeFocused();
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(360);
