@@ -19,20 +19,26 @@ Wikipedia is an optional read-only search dependency. A search failure should le
 
 ## Where scaling starts
 
-Local PGlite is intended for a single app process and local exploration. Use a managed PostgreSQL service or the included PostgreSQL container before running multiple app replicas. PostgreSQL-compatible SQL makes the move straightforward, but existing local data still needs an explicit export/import process.
+Run a single server per PGlite data directory. For multiple replicas, set `DATABASE_URL` to a shared PostgreSQL database. Move individual maps with JSON export and private restore. A restored copy receives new identifiers, so old links and ownership do not transfer.
 
 The app is a modular monolith. This keeps the initial code understandable while giving the database, API, and interface clear boundaries. There is no evidence yet that separate microservices would improve this product.
 
-Current discovery responses are capped at 60 maps, maps at 200 nodes, and each browser identity at 200 maps. PostgreSQL pools allow 10 connections per process: the connection budget grows with replica count. Wildcard `ILIKE` search will scan as the corpus grows; add full-text or trigram indexes based on measured queries. Add cursor pagination before the discovery cap becomes a product constraint. No concurrency benchmark or user-capacity claim has been established.
+Discovery returns up to 60 maps per request using offset pagination. Concurrent edits can move results across pages. The library deduplicates by ID. Each workspace can hold 200 maps and each map can hold 200 nodes. Public and owner listings have separate indexes. Measure substring searches over node notes before introducing a full-text or trigram index. Each server process can use 10 database connections. Budget for all replicas and migrations. No capacity benchmark has been established.
+
+## Consistency and ownership
+
+A read loads the visible map and its nodes from the same SQL snapshot. Writers lock the parent map row before editing branches or enforcing the node limit. A remix holds a shared lock on its source and remaps all node IDs in one insert. Import validates that every topic is reachable from one root, then uses a single transaction. The composite foreign key prevents attaching branches to another map.
+
+On PostgreSQL, create, remix and restore serialize the workspace quota check with an advisory lock. A browser cookie is the credential. Losing it loses edit access. Sharing metadata uses a dedicated public-only query, including when the requesting browser owns the map.
 
 ## Present launch boundaries
 
 | Area | Implemented | Missing before an unrestricted public launch |
 | --- | --- | --- |
 | Ownership | Random 256-bit HTTP-only cookie, hashed database identity, owner checks in transactions | Accounts, recovery, cross-device access, explicit claim flow; cookie expires after one year |
-| Resource bounds | 64 KiB JSON body limit, map/node caps, bounded suggestions | Distributed write/search throttles and anonymous-abuse controls; resetting a cookie bypasses per-identity quotas |
-| Persistence | Transactional branch writes, cascading subtree deletion, indexed owner/public listings | Tested backups/restores, data retention policy, production PostgreSQL integration evidence |
-| Migrations | Idempotent startup schema creation and advisory lock | Ordered versioned migration runner, release-stage migrations, runtime least-privilege role |
+| Resource bounds | 64 KiB writes and 7 MiB imports, map/node caps, bounded suggestions | Distributed write/search throttles and anonymous-abuse controls; resetting a cookie bypasses per-identity quotas |
+| Persistence | Transactional branch writes, cascading subtree deletion, indexed owner/public listings | Database-level recovery drills, data retention and restore policies |
+| Migrations | Ordered SQL files recorded in `schema_migrations` under a transaction advisory lock | Release-stage migrations and a least-privilege runtime role |
 | Public content | Owner-controlled publish/unpublish and independent remix | Reports, moderation queue, abuse removal, audit trail |
 | Operations | Health endpoint and server-side error logging | Structured logs, request IDs, metrics/tracing, alerting, load/soak testing |
 | Deployment | Standalone container build, PostgreSQL Compose, explicit public origin support | Provisioned host/domain, TLS/proxy verification, cloud credentials and live deployment |
@@ -50,7 +56,7 @@ Set `APP_ORIGIN` to the exact HTTPS public origin in production. The fallback ho
 
 ## Product experiments worth testing
 
-The initial loop is: find an intriguing map, explore a few branches, remix it, and share the result. Whether people repeat that loop must be measured rather than assumed.
+A visitor finds an intriguing map, explores a few branches, remixes it, and shares the result. Whether people repeat that loop must be measured rather than assumed.
 
 Start with one audience, such as science educators or history enthusiasts. Publish a small collection of carefully sourced maps and invite people to improve one. Useful early measurements include map-open-to-branch-selection rate, completed remixes, maps with sources, and repeat visits. Avoid optimizing raw sign-ups before people finish an exploration.
 
@@ -61,6 +67,6 @@ Potential extensions, after that loop works:
 - Collaborative editing with conflict handling.
 - Searchable public map pages and good social previews.
 - Optional AI-assisted suggestions with visible sources, budget limits, and human review.
-- Import/export so users retain their work.
+- Bulk workspace exports and account-linked restore history.
 
 Image uploads, arbitrary URL scraping, live collaboration, AI generation, billing, and notifications are deliberately separate future features. Each changes cost, privacy, reliability, or moderation requirements and should earn its place through actual usage.
