@@ -1,3 +1,4 @@
+import { nextPosition } from './placement';
 import { randomUUID } from 'node:crypto';
 import { getDatabase } from '../db';
 import type { TopicMap } from '../types';
@@ -12,9 +13,8 @@ export async function addNode(id: string, owner: string, data: CreateNodeInput):
     if (current.nodes.length >= 200) throw new ApiError(422, 'A map can contain up to 200 topics.');
     const parent = current.nodes.find((n) => n.id === data.parentId);
     if (!parent) throw new ApiError(400, 'The parent topic must belong to this map.');
-    const siblings = current.nodes.filter((n) => n.parentId === data.parentId).length;
-    const angle = siblings * 1.2 - 0.6;
-    await sql.query('INSERT INTO nodes (id,map_id,parent_id,title,description,source_url,x,y) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [randomUUID(), id, parent.id, data.title, data.description, data.sourceUrl, data.x ?? parent.x + Math.cos(angle) * 300, data.y ?? parent.y + Math.sin(angle) * 230]);
+    const position = nextPosition(parent, current.nodes);
+    await sql.query('INSERT INTO nodes (id,map_id,parent_id,title,description,source_url,x,y) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [randomUUID(), id, parent.id, data.title, data.description, data.sourceUrl, data.x ?? position.x, data.y ?? position.y]);
     await sql.query('UPDATE maps SET updated_at=now() WHERE id=$1', [id]);
     return readMap(sql, id, owner);
   });
