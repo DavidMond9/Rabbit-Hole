@@ -1,9 +1,10 @@
 "use client";
 
+import { Suggestions } from "@/features/editor/Suggestions";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Compass, Copy, ExternalLink, GitBranch, Globe2, LockKeyhole, Maximize, Minus, MousePointer2, Pencil, Plus, Search, Share2, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Compass, Copy, ExternalLink, GitBranch, Globe2, LockKeyhole, Maximize, Minus, MousePointer2, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
 import { api, colors, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapNode, TopicMap, TopicSuggestion } from "@/lib/types";
 
@@ -24,11 +25,6 @@ export default function MapPage() {
   const [nodeModal, setNodeModal] = useState<"add" | "edit" | null>(null);
   const [form, setForm] = useState<NodeForm>(blankForm);
   const [formError, setFormError] = useState("");
-  const [suggestions, setSuggestions] = useState<TopicSuggestion[]>([]);
-  const [suggestionQuery, setSuggestionQuery] = useState("");
-  const [searching, setSearching] = useState(false);
-  const [suggestionError, setSuggestionError] = useState("");
-  const [searched, setSearched] = useState(false);
   const [share, setShare] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<"branch" | "map" | null>(null);
   const [editMap, setEditMap] = useState(false);
@@ -51,10 +47,6 @@ export default function MapPage() {
     return () => { alive = false; };
   }, [id]);
 
-  useEffect(() => {
-    setSuggestions([]); setSearched(false); setSuggestionError("");
-    setSuggestionQuery(selected?.title || "");
-  }, [selected?.id, selected?.title]);
 
   useEffect(() => { if (message) { const timeout = setTimeout(() => setMessage(""), 4500); return () => clearTimeout(timeout); } }, [message]);
 
@@ -99,14 +91,6 @@ export default function MapPage() {
 
   function selectNode(node: MapNode) { setSelectedId(node.id); }
 
-  async function findSuggestions(event?: React.FormEvent) {
-    event?.preventDefault(); if (!suggestionQuery.trim()) return;
-    setSearching(true); setSuggestionError(""); setSearched(false);
-    try { const data = await api<{ suggestions: TopicSuggestion[] }>(`/api/suggestions?q=${encodeURIComponent(suggestionQuery)}`); setSuggestions(data.suggestions); setSearched(true); }
-    catch (e) { setSuggestionError(e instanceof Error ? e.message : "Wikipedia search is unavailable. You can still add an idea manually."); }
-    finally { setSearching(false); }
-  }
-
   function useSuggestion(suggestion: TopicSuggestion) { setForm(suggestion); setFormError(""); setNodeModal("add"); }
 
   async function copyLink() {
@@ -150,11 +134,7 @@ export default function MapPage() {
     <aside className="node-sidebar" aria-label="Selected idea details">{selected && <><div className="sidebar-topline"><span className="eyebrow">FOLLOW THE THREAD</span><span className="sidebar-icon"><GitBranch size={16}/></span></div><span className="category-tag" style={{ background: colors[map.category] }}>{map.category}</span><h2>{selected.title}</h2><p className="node-description">{selected.description || "Every idea is a starting point. Add a note, find a source, or follow a connection to see where this one leads."}</p>
       {selected.sourceUrl && <a className="source-link" href={selected.sourceUrl} target="_blank" rel="noreferrer"><span className="source-icon"><Globe2 size={17}/></span><span><small>GO TO THE SOURCE</small><strong>{(() => { try { return new URL(selected.sourceUrl!).hostname.replace(/^www\./, ""); } catch { return "Read the source"; } })()}</strong></span><ExternalLink size={14}/></a>}
       {map.isOwner ? <div className="node-actions"><button className="button orange full-width" disabled={busy} onClick={() => openNodeModal("add")}><Plus size={16}/> Add a connection</button><button className="button subtle full-width" disabled={busy} onClick={() => openNodeModal("edit")}><Pencil size={14}/> Edit this idea</button></div> : <div className="readonly-callout"><GitBranch size={19}/><p>Take this thought in your own direction.</p><button className="button dark full-width" disabled={busy} onClick={remix}>Remix to make it yours <ArrowUpRight size={15}/></button></div>}
-      <div className="sidebar-divider"/><div className="suggestion-heading"><h3>Where next?</h3><span>Powered by Wikipedia</span></div><p className="sidebar-help">Find a new angle. Pick a source. Keep exploring.</p><form className="suggestion-search" onSubmit={findSuggestions}><input aria-label="Search Wikipedia for related ideas" value={suggestionQuery} onChange={event => setSuggestionQuery(event.target.value)} maxLength={160}/><button className="icon-button" disabled={searching || !suggestionQuery.trim()} aria-label="Search Wikipedia">{searching ? <Spinner/> : <Search size={17}/>}</button></form>
-      {suggestionError && <Notice message={suggestionError}/>}
-      {searched && suggestions.length === 0 && <p className="sidebar-help">No results this time. Try a broader topic or add your own connection.</p>}
-      <div className="suggestions">{suggestions.map((suggestion, index) => <div className="suggestion" key={`${suggestion.title}-${index}`}><div><strong>{suggestion.title}</strong><p>{suggestion.description}</p></div>{map.isOwner ? <button className="icon-button" title={`Connect ${suggestion.title}`} aria-label={`Connect ${suggestion.title}`} onClick={() => useSuggestion(suggestion)}><Plus size={17}/></button> : <a className="icon-button" href={suggestion.sourceUrl} target="_blank" rel="noreferrer" aria-label={`Read about ${suggestion.title}`}><ArrowUpRight size={17}/></a>}</div>)}</div>
-      {!searched && !searching && !suggestionError && <div className="search-prompt"><Compass size={23}/><p>There’s always another connection.<br/>Search to find yours.</p></div>}
+      <Suggestions key={selected.id + selected.title} topic={selected.title} editable={map.isOwner} busy={busy} onConnect={useSuggestion} />
       {map.isOwner && selected.parentId && <button className="delete-branch" disabled={busy} onClick={() => { setConfirmDelete("branch"); setFormError(""); }}><Trash2 size={13}/> Remove this branch</button>}
       <div className="sidebar-bottom"><span className="author-avatar">{map.author.slice(0,1)}</span><span>Mapped by <strong>{map.isOwner ? "you" : map.author}</strong>{map.remixOf && <> · <Link href={`/map/${map.remixOf}`}>View original</Link></>}</span></div>
     </>}</aside></div>
