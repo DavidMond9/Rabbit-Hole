@@ -1,9 +1,10 @@
 "use client";
 
+import { HeroMap } from "@/features/library/HeroMap";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Globe2, Compass, Sparkles, ArrowDown, LockKeyhole, MousePointer2, Share2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Compass, ArrowDown, LockKeyhole, Share2 } from "lucide-react";
 import { api, categories, colors, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapSummary, TopicCategory, TopicMap } from "@/lib/types";
 
@@ -22,21 +23,6 @@ function MapPreview({ map, index }: { map: MapSummary; index: number }) {
     <svg viewBox="0 0 370 198" preserveAspectRatio="xMidYMid slice"><path d="M185 93 C130 93 140 43 82 43 M185 93 C240 93 230 44 294 44 M185 93 C120 93 145 157 69 157 M185 93 C260 93 222 158 295 158" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="185" cy="93" r="29" fill="var(--paper)" stroke="currentColor" strokeWidth="1" /><circle cx="185" cy="93" r="18" fill="none" stroke="currentColor" strokeDasharray="2 4" opacity=".3" /><circle cx="185" cy="93" r="6" fill="currentColor" /><circle cx="83" cy="43" r="3" fill="currentColor" /><circle cx="294" cy="44" r="3" fill="currentColor" /><circle cx="69" cy="157" r="3" fill="currentColor" /><circle cx="295" cy="158" r="3" fill="currentColor" /></svg>
     <span className="preview-label label-a">{labels[0]}</span><span className="preview-label label-b">{labels[1]}</span><span className="preview-label label-c">{labels[2]}</span><span className="preview-label label-d">{labels[3]}</span>
     <span className="preview-open"><ArrowUpRight size={18} /></span>
-  </div>;
-}
-
-function HeroMap() {
-  return <div className="hero-map" aria-label="A sample map connecting curiosity, the ocean, space, and unexpected discoveries">
-    <div className="hero-map-grid" />
-    <svg className="hero-paths" viewBox="0 0 540 340" fill="none"><path d="M265 174C155 174 184 73 82 73M265 174C365 174 334 58 430 58M265 174C165 174 180 276 88 276M265 174C352 174 333 274 453 274M265 174C344 174 351 167 458 167" stroke="#9ca697" strokeWidth="1.3" /><circle cx="82" cy="73" r="4" fill="#7c9477"/><circle cx="430" cy="58" r="4" fill="#c98969"/><circle cx="88" cy="276" r="4" fill="#c98969"/><circle cx="453" cy="274" r="4" fill="#7c9477"/></svg>
-    <div className="hero-topic center-topic"><span className="tiny-eyebrow">IT STARTS WITH</span><span>A little curiosity</span><span className="topic-small"><GitBranch size={12}/> Endless possibilities</span></div>
-    <div className="hero-topic ocean-topic"><span>🌊</span> The deep ocean</div>
-    <div className="hero-topic space-topic"><span>✺</span> Life beyond Earth</div>
-    <div className="hero-topic fungi-topic"><span>🍄</span> The wood wide web</div>
-    <div className="hero-topic time-topic"><span>◷</span> What is time?</div>
-    <div className="hero-topic right-topic">Wait, how are these connected?</div>
-    <span className="map-cursor"><MousePointer2 size={17} fill="currentColor"/><span>You, following a thought</span></span>
-    <span className="map-footnote">ONE THOUGHT CAN TAKE YOU ANYWHERE</span>
   </div>;
 }
 
