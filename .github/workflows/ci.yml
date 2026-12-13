@@ -1,0 +1,55 @@
+name: Validate Rabbit Hole
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_USER: rabbit_ci
+          POSTGRES_PASSWORD: ci-only-disposable-password
+          POSTGRES_DB: rabbit_hole_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rabbit_ci -d rabbit_hole_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://rabbit_ci:ci-only-disposable-password@127.0.0.1:5432/rabbit_hole_test
+      APP_ORIGIN: http://127.0.0.1:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Run integration tests against standalone server and PostgreSQL
+        shell: bash
+        run: |
+          mkdir -p .next/standalone/public .next/standalone/.next/static .next/standalone/migrations
+          cp -R public/. .next/standalone/public/
+          cp -R .next/static/. .next/standalone/.next/static/
+          cp -R migrations/. .next/standalone/migrations/
+          HOSTNAME=127.0.0.1 PORT=3000 node .next/standalone/server.js > /tmp/rabbit-hole-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/rabbit-hole-server.log' EXIT
+          ready=false
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              ready=true
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = true
+          npm test
