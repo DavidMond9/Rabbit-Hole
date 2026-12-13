@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getMap, ApiError } from "@/lib/repository";
+import { publicPreview } from "@/lib/maps/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -8,12 +8,13 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   try {
-    const map = await getMap(id, null);
+    const map = await publicPreview(id);
+    if (!map) return {title:"Map · Rabbit Hole",robots:{index:false,follow:false}};
     const title = map.title + " · Rabbit Hole";
-    const description = map.description.slice(0, 180) || "Explore " + map.nodes.length + " connected ideas.";
+    const description = map.description || "Explore these connected ideas on Rabbit Hole.";
     return { title, description, openGraph: { title, description, type:"website", siteName:"Rabbit Hole" } };
-  } catch (error) {
-    if (!(error instanceof ApiError && error.status === 404)) console.error("Unable to load public map metadata");
+  } catch {
+    console.error("Unable to load public map metadata");
     return {title:"Map · Rabbit Hole", robots:{index:false, follow:false}};
   }
 }

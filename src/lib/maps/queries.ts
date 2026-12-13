@@ -36,3 +36,10 @@ export async function listMaps(owner: string | null, filters: MapFilters): Promi
   return { maps, hasMore: rows.length > filters.limit };
 }
 export async function getMap(id: string, owner: string | null): Promise<TopicMap> { return readMap(await getDatabase(), id, owner); }
+
+export async function publicPreview(id:string) {
+  const db = await getDatabase();
+  const {rows} = await db.query<{title:string;description:string}>(`
+    SELECT title, left(description, 180) AS description FROM maps WHERE id=$1 AND is_public`, [id]);
+  return rows[0];
+}
