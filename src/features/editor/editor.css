@@ -1,0 +1,35 @@
+.topic-results {
+  display: grid;
+  overflow: auto;
+  max-height: 45dvh;
+}
+.topic-results button {
+  padding: 12px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.topic-results button:hover, .topic-results button:focus-visible {
+  background: #f0f2e9;
+}
+.topic-results span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.topic-results button { min-width: 0; }
+.map-app .map-heading-title h1, .map-app .node-title, .map-app .map-heading-overlay p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.map-app .map-heading-title h1 { -webkit-line-clamp: 1; }
+.map-app .node-sidebar h2, .map-app .node-description { overflow-wrap: anywhere; }
+.map-app .node-description { white-space: pre-wrap; }
