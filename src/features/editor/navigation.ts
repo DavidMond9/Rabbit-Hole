@@ -14,3 +14,8 @@ export function findTopics(nodes: MapNode[], query: string) {
   }
   return [...headings, ...notes];
 }
+
+export function linkedTopic(nodes: MapNode[], hash: string) {
+  const id = new URLSearchParams(hash.replace(/^#/, "")).get("topic");
+  return nodes.find(node => node.id === id);
+}

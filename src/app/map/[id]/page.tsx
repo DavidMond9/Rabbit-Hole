@@ -5,6 +5,7 @@ import { centerViewport, fitViewport } from "@/features/editor/viewport";
 import { GraphCanvas } from "@/features/editor/GraphCanvas";
 import { TopicFinder } from "@/features/editor/TopicFinder";
 import "@/features/editor/editor.css";
+import { linkedTopic } from "@/features/editor/navigation";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
@@ -91,6 +92,8 @@ export default function MapPage() {
 
   function selectNode(node: MapNode) {
     setSelectedId(node.id);
+    const hash = "#topic=" + encodeURIComponent(node.id);
+    if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", hash);
     if (!rootNode) return;
     const view = centerViewport(node, rootNode, zoom);
     setZoom(view.zoom);
@@ -115,7 +118,7 @@ export default function MapPage() {
     setBusy(true); setFormError("");
     try {
       if (confirmDelete === "map") { await api(`/api/maps/${id}`, { method: "DELETE" }); router.push("/"); }
-      else { const data = await api<{ map: TopicMap }>(`/api/maps/${id}/nodes/${selected.id}`, { method: "DELETE" }); setMap(data.map); setSelectedId(rootNode?.id || null); setConfirmDelete(null); setMessage("Branch removed."); }
+      else { const data = await api<{ map: TopicMap }>(`/api/maps/${id}/nodes/${selected.id}`, { method: "DELETE" }); setMap(data.map); if (rootNode) selectNode(rootNode); setConfirmDelete(null); setMessage("Branch removed."); }
     } catch (e) { setFormError(e instanceof Error ? e.message : "Unable to delete."); }
     finally { setBusy(false); }
   }
@@ -127,13 +130,23 @@ export default function MapPage() {
     setOffset(view.offset);
   }
 
-  const resizeMap = useEffectEvent(fitMap);
+  const resizeMap = useEffectEvent(() => {
+    if (!map) return;
+    const linked = linkedTopic(map.nodes, window.location.hash);
+    if (linked) selectNode(linked);
+    else fitMap();
+  });
   useEffect(() => {
     const surface = canvas.current;
     if (!map || !surface) return;
     const observer = new ResizeObserver(() => resizeMap());
     observer.observe(surface);
-    return () => observer.disconnect();
+    const follow = () => resizeMap();
+    window.addEventListener("hashchange", follow);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", follow);
+    };
   }, [map?.id]);
 
   if (!map) return <><header className="site-header"><div className="header-inner"><Logo/><Link href="/" className="text-button"><ArrowLeft size={16}/> Back to discover</Link></div></header><div className="map-loading">{error ? <><Compass size={40}/><h1>This trail isn’t available.</h1><Notice message={error}/><Link href="/" className="button dark">Explore other maps</Link></> : <><Spinner/><p>Finding the connections…</p></>}</div></>;
