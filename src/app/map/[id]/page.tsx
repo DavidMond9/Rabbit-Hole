@@ -80,9 +80,14 @@ export default function MapPage() {
   async function saveNode(event: React.FormEvent) {
     event.preventDefault(); if (!map || !selected) return;
     setBusy(true); setFormError("");
-    const siblings = map.nodes.filter(node => node.parentId === selected.id);
     const isAdd = nodeModal === "add";
-    const body = isAdd ? { ...form, sourceUrl: form.sourceUrl || null, parentId: selected.id, x: selected.x + 310, y: selected.y + siblings.length * 150 - 60 } : { ...form, sourceUrl: form.sourceUrl || null };
+    // Let the database transaction place the branch against the latest graph.
+    const body = {
+      ...form,
+      title: form.title.trim(),
+      sourceUrl: form.sourceUrl.trim() || null,
+      ...(isAdd ? { parentId: selected.id } : {}),
+    };
     try {
       const data = await api<{ map: TopicMap }>(`/api/maps/${id}/nodes${isAdd ? "" : `/${selected.id}`}`, { method: isAdd ? "POST" : "PATCH", body: JSON.stringify(body) });
       setMap(data.map); setNodeModal(null);
