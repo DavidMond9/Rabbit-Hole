@@ -23,6 +23,7 @@ export interface TopicMap {
 }
 export interface MapSummary extends Omit<TopicMap, "nodes"> {
   nodeCount: number;
+  previewTitles?: string[];
 }
 export interface TopicSuggestion {
   title: string;

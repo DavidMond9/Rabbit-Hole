@@ -23,3 +23,13 @@ test('invalid pagination cannot silently expand a page', async () => {
     assert.equal((await list(q)).status, 400, q);
   }
 });
+
+test('gallery previews include real branches and omit root and identity fields', async () => {
+  const page = await (await list('q=An%20ocean%20we%20barely%20know')).json();
+  const map = page.maps.find((m: MapSummary) => m.id === 'deep-ocean');
+  assert.equal(map.previewTitles.length, 4);
+  assert.ok(map.previewTitles.includes('Living light'));
+  assert.ok(!map.previewTitles.includes('The deep ocean'));
+  assert.equal(map.owner_hash, undefined);
+  assert.equal(map.nodes, undefined);
+});
