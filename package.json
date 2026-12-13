@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "verify": "npm run typecheck && npm run build && node scripts/verify.mjs",
     "verify:browser": "npm run typecheck && npm run build && node scripts/verify.mjs --browser",
+    "coverage": "node --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=85 --test tests/backup.test.ts tests/editor-*.test.ts tests/library.test.ts tests/server-placement.test.ts tests/server-wikipedia.test.ts",
     "test:browser": "playwright test",
     "test": "node --test tests/*.test.ts"
   },
