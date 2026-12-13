@@ -26,7 +26,15 @@ export async function visibleRow(sql: SqlExecutor, id: string, owner: string | n
   return row;
 }
 export async function readMap(sql: SqlExecutor, id: string, owner: string | null): Promise<TopicMap> {
-  const row = await visibleRow(sql, id, owner);
-  const { rows } = await sql.query<NodeRow>('SELECT * FROM nodes WHERE map_id=$1 ORDER BY created_at, id', [id]);
-  return { ...mapFields(row, owner), nodes: rows.map(nodeFields) };
+  // Authorization and contents must come from the same MVCC snapshot, even if an
+  // owner unpublishes the map and adds private branches during a public read.
+  const { rows } = await sql.query<MapRow & { topics: NodeRow[] }>(`
+    SELECT m.*, (
+      SELECT json_agg(n ORDER BY n.parent_id IS NOT NULL, n.created_at, n.id)
+      FROM nodes n WHERE n.map_id=m.id
+    ) AS topics
+    FROM maps m WHERE m.id=$1 AND (m.is_public OR m.owner_hash=$2)`, [id, owner]);
+  const row = rows[0];
+  if (!row) throw new ApiError(404, 'Map not found.');
+  return { ...mapFields(row, owner), nodes: row.topics.map(nodeFields) };
 }

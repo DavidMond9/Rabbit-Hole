@@ -15,7 +15,7 @@ export async function listMaps(owner: string | null, filters: MapFilters): Promi
   const params: unknown[] = [];
   const where = [filters.scope === 'mine' ? `m.owner_hash=$${params.push(owner)}` : 'm.is_public=true'];
   if (filters.q) {
-    const p = params.push(`%${filters.q.replace(/[\\%_]/g, '\\$&')}%`); 
+    const p = params.push(`%${filters.q.replace(/[\\%_]/g, '\\$&')}%`);
     where.push(`(m.title ILIKE ${p} OR m.description ILIKE ${p} OR EXISTS (
       SELECT 1 FROM nodes hit WHERE hit.map_id=m.id
       AND (hit.title ILIKE ${p} OR hit.description ILIKE ${p})
