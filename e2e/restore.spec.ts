@@ -20,7 +20,8 @@ test("a mobile reader can download a map and restore a private copy", async ({ p
   });
   const restore = page.getByRole("button", { name: "Restore private copy" });
   await restore.click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  const dialog = page.getByRole("dialog", { name: "Restore a map" });
+  await expect(dialog.getByRole("alert")).toContainText("Rabbit Hole JSON export");
   await input.setInputFiles(path);
   await restore.click();
   await expect(page.getByRole("button", { name: "Add a connection" })).toBeVisible();
