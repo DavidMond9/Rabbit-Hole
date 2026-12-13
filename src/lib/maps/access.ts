@@ -18,11 +18,11 @@ export function mapFields(row: MapRow, owner: string | null): Omit<TopicMap, 'no
 function nodeFields(row: NodeRow): MapNode {
   return { id: row.id, parentId: row.parent_id, title: row.title, description: row.description, sourceUrl: row.source_url, x: row.x, y: row.y };
 }
-export async function visibleRow(sql: SqlExecutor, id: string, owner: string | null, write = false): Promise<MapRow> {
-  const { rows } = await sql.query<MapRow>(`SELECT * FROM maps WHERE id=$1${write ? ' FOR UPDATE' : ''}`, [id]);
+export async function visibleRow(sql: SqlExecutor, id: string, owner: string | null, write: true | 'share'): Promise<MapRow> {
+  const { rows } = await sql.query<MapRow>(`SELECT * FROM maps WHERE id=$1${write === true ? ' FOR UPDATE' : ' FOR SHARE'}`, [id]);
   const row = rows[0];
   if (!row || (!row.is_public && row.owner_hash !== owner)) throw new ApiError(404, 'Map not found.');
-  if (write && row.owner_hash !== owner) throw new ApiError(403, 'Remix this map to make it your own.');
+  if (write === true && row.owner_hash !== owner) throw new ApiError(403, 'Remix this map to make it your own.');
   return row;
 }
 export async function readMap(sql: SqlExecutor, id: string, owner: string | null): Promise<TopicMap> {

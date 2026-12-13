@@ -4,7 +4,8 @@ import type { TopicMap } from '../types';
 import { ApiError, readMap, visibleRow } from './access';
 import type { CreateMapInput, PatchMapInput } from '../validation';
 
-async function checkMapLimit(sql: SqlExecutor, owner: string, kind: 'pglite' | 'postgres') {
+/** Call from the insert transaction, including imports, before allocating a map. */
+export async function checkMapLimit(sql: SqlExecutor, owner: string, kind: 'pglite' | 'postgres') {
   // PGlite serializes transactions; shared PostgreSQL needs an owner-level lock.
   if (kind === 'postgres') await sql.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [owner]);
   const { rows } = await sql.query<{ count: string }>('SELECT count(*) AS count FROM maps WHERE owner_hash=$1', [owner]);
@@ -40,8 +41,7 @@ export async function remixMap(id: string, owner: string): Promise<TopicMap> {
   const db = await getDatabase();
   return db.transaction(async (sql) => {
     // Writers lock this row too, so the source and its nodes stay consistent during copying.
-    await sql.query('SELECT id FROM maps WHERE id=$1 FOR SHARE', [id]);
-    const source = await readMap(sql, id, owner);
+    const source = await visibleRow(sql, id, owner, 'share');
     await checkMapLimit(sql, owner, db.kind);
     const newId = randomUUID();
     await sql.query('INSERT INTO maps (id,owner_hash,title,description,category,remix_of) VALUES ($1,$2,$3,$4,$5,$6)', [newId, owner, source.title, source.description, source.category, source.id]);
