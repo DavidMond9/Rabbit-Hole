@@ -1,12 +1,12 @@
 "use client";
 
 import { Suggestions } from "@/features/editor/Suggestions";
-import { fitViewport } from "@/features/editor/viewport";
+import { centerViewport, fitViewport } from "@/features/editor/viewport";
 import { GraphCanvas } from "@/features/editor/GraphCanvas";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Compass, Copy, ExternalLink, GitBranch, Globe2, LockKeyhole, Maximize, Minus, MousePointer2, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Check, ChevronRight, Compass, Copy, ExternalLink, GitBranch, Globe2, LockKeyhole, LocateFixed, Maximize, Minus, MousePointer2, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
 import { api, colors, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapNode, TopicMap, TopicSuggestion } from "@/lib/types";
 
@@ -87,7 +87,19 @@ export default function MapPage() {
     finally { setBusy(false); }
   }
 
-  function selectNode(node: MapNode) { setSelectedId(node.id); }
+  function selectNode(node: MapNode) {
+    setSelectedId(node.id);
+    if (!rootNode) return;
+    const view = centerViewport(node, rootNode, zoom);
+    setZoom(view.zoom);
+    setOffset(view.offset);
+  }
+
+  function zoomBy(factor: number) {
+    const next = Math.min(1.8, Math.max(.0001, zoom * factor));
+    setOffset({ x: offset.x * next / zoom, y: offset.y * next / zoom });
+    setZoom(next);
+  }
 
   function useSuggestion(suggestion: TopicSuggestion) { setForm(suggestion); setFormError(""); setNodeModal("add"); }
 
@@ -113,13 +125,14 @@ export default function MapPage() {
     setOffset(view.offset);
   }
 
+  const resizeMap = useEffectEvent(fitMap);
   useEffect(() => {
     const surface = canvas.current;
     if (!map || !surface) return;
-    const observer = new ResizeObserver(fitMap);
+    const observer = new ResizeObserver(() => resizeMap());
     observer.observe(surface);
     return () => observer.disconnect();
-  }, [map]);
+  }, [map?.id]);
 
   if (!map) return <><header className="site-header"><div className="header-inner"><Logo/><Link href="/" className="text-button"><ArrowLeft size={16}/> Back to discover</Link></div></header><div className="map-loading">{error ? <><Compass size={40}/><h1>This trail isn’t available.</h1><Notice message={error}/><Link href="/" className="button dark">Explore other maps</Link></> : <><Spinner/><p>Finding the connections…</p></>}</div></>;
 
@@ -128,7 +141,7 @@ export default function MapPage() {
     <div className="map-body"><section className="map-workspace" aria-label="Interactive topic map"><div className="map-heading-overlay"><span className="eyebrow">{map.category} <span> / </span> {map.nodes.length} CONNECTED IDEAS</span><div className="map-heading-title"><h1>{map.title}</h1>{map.isOwner && <button className="icon-button" aria-label="Edit map details" onClick={() => { setMapTitle(map.title); setMapDescription(map.description); setFormError(""); setEditMap(true); }}><Pencil size={15}/></button>}</div><p>{map.description}</p></div>
     <GraphCanvas canvas={canvas} map={map} selectedId={selected?.id} onSelect={selectNode}
       offset={offset} setOffset={setOffset} zoom={zoom}/>
-    <div className="canvas-bottom"><div className="canvas-hint"><MousePointer2 size={14}/><span>Drag to wander · Select an idea to explore</span></div><div className="canvas-controls"><button className="icon-button" aria-label="Zoom out" onClick={() => setZoom(z => Math.max(.001, z / 1.25))}><Minus size={17}/></button><span>{Math.round(zoom*100)}%</span><button className="icon-button" aria-label="Zoom in" onClick={() => setZoom(z => Math.min(1.8, z * 1.25))}><Plus size={17}/></button><span className="control-divider"/><button className="icon-button" aria-label="Fit all ideas on screen" onClick={fitMap}><Maximize size={16}/></button></div></div>
+    <div className="canvas-bottom"><div className="canvas-hint"><MousePointer2 size={14}/><span>Drag to wander · Select an idea to explore</span></div><div className="canvas-controls"><button className="icon-button" aria-label="Zoom out" onClick={() => zoomBy(.8)}><Minus size={17}/></button><span>{Math.round(zoom*100)}%</span><button className="icon-button" aria-label="Zoom in" onClick={() => zoomBy(1.25)}><Plus size={17}/></button><span className="control-divider"/><button className="icon-button" aria-label="Center selected idea" onClick={() => selected && selectNode(selected)}><LocateFixed size={16}/></button><button className="icon-button" aria-label="Fit all ideas on screen" onClick={fitMap}><Maximize size={16}/></button></div></div>
     </section>
     <aside className="node-sidebar" aria-label="Selected idea details">{selected && <><div className="sidebar-topline"><span className="eyebrow">FOLLOW THE THREAD</span><span className="sidebar-icon"><GitBranch size={16}/></span></div><span className="category-tag" style={{ background: colors[map.category] }}>{map.category}</span><h2>{selected.title}</h2><p className="node-description">{selected.description || "Every idea is a starting point. Add a note, find a source, or follow a connection to see where this one leads."}</p>
       {selected.sourceUrl && <a className="source-link" href={selected.sourceUrl} target="_blank" rel="noreferrer"><span className="source-icon"><Globe2 size={17}/></span><span><small>GO TO THE SOURCE</small><strong>{(() => { try { return new URL(selected.sourceUrl!).hostname.replace(/^www\./, ""); } catch { return "Read the source"; } })()}</strong></span><ExternalLink size={14}/></a>}

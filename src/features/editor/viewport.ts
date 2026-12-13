@@ -20,3 +20,8 @@ export function fitViewport(nodes: PositionedTopic[], frame: Frame) {
     offset: { x: -(left + right) * zoom / 2, y: (header - footer - (top + bottom) * zoom) / 2 },
   };
 }
+
+export function centerViewport(topic: Point, root: Point, currentZoom: number) {
+  const zoom = Math.max(.9, currentZoom);
+  return { zoom, offset: { x: (root.x - topic.x) * zoom, y: (root.y - topic.y) * zoom } };
+}

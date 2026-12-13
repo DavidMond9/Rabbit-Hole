@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fitViewport } from "../src/features/editor/viewport.ts";
+import { fitViewport, centerViewport } from "../src/features/editor/viewport.ts";
 
 test("fits a graph wider than the default zoom range with a translated root", () => {
   const root = { x: 50, y: -25, parentId: null };
@@ -20,4 +20,12 @@ test("a single root stays at reading scale", () => {
   const view = fitViewport([{ x: 40, y: -5, parentId: null }], { width: 1150, height: 740 });
   assert.equal(view.zoom, 1);
   assert.equal(view.offset.x + 0, 0);
+});
+
+test("jumping to a topic keeps an existing close-up and corrects for root translation", () => {
+  const topic = { x: -90, y: 60 };
+  const root = { x: 10, y: 40 };
+  const view = centerViewport(topic, root, 1.5);
+  assert.deepEqual(view, { zoom: 1.5, offset: { x: 150, y: -30 } });
+  assert.equal(centerViewport(topic, root, .1).zoom, .9);
 });
