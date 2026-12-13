@@ -2,14 +2,13 @@
 
 import { HeroMap } from "@/features/library/HeroMap";
 import { MapCard } from "@/features/library/MapCard";
-import { useRouter } from "next/navigation";
+import { CreateMap } from "@/features/library/CreateMap";
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Compass, ArrowDown, LockKeyhole, Share2 } from "lucide-react";
-import { api, categories, Logo, Modal, Notice, Spinner } from "@/components/shared";
-import type { MapSummary, TopicCategory, TopicMap } from "@/lib/types";
+import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Compass, ArrowDown, Share2 } from "lucide-react";
+import { api, categories, Logo, Modal, Notice } from "@/components/shared";
+import type { MapSummary } from "@/lib/types";
 
 export default function Home() {
-  const router = useRouter();
   const [scope, setScope] = useState<"discover" | "mine">("discover");
   const [category, setCategory] = useState("All topics");
   const [search, setSearch] = useState("");
@@ -18,11 +17,6 @@ export default function Home() {
   const [error, setError] = useState("");
   const [create, setCreate] = useState(false);
   const [about, setAbout] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [newCategory, setNewCategory] = useState<TopicCategory>("Ideas");
-  const [saving, setSaving] = useState(false);
-  const [createError, setCreateError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,12 +32,6 @@ export default function Home() {
     return () => { clearTimeout(timeout); controller.abort(); };
   }, [scope, category, search]);
 
-  async function createMap(event: React.FormEvent) {
-    event.preventDefault(); setSaving(true); setCreateError("");
-    try { const data = await api<{ map: TopicMap }>("/api/maps", { method: "POST", body: JSON.stringify({ title: title.trim(), description: description.trim(), category: newCategory }) }); router.push(`/map/${data.map.id}`); }
-    catch (e) { setCreateError(e instanceof Error ? e.message : "Unable to create map."); setSaving(false); }
-  }
-
   function changeScope(next: "discover" | "mine") { setScope(next); setCategory("All topics"); setSearch(""); }
 
   return <>
@@ -58,7 +46,7 @@ export default function Home() {
       </section>
       <section className="bottom-callout"><div className="callout-icon"><GitBranch size={27}/></div><div><h3>Some ideas are too interesting to keep to yourself.</h3><p>Make a map. Leave a trail. Give someone else a place to start.</p></div><button className="text-button" onClick={() => setCreate(true)}>Make something curious <ArrowRight size={18}/></button></section>
     </main><footer className="site-footer"><Logo/><span>A little curiosity goes a long way.</span><button onClick={() => setAbout(true)}>Built for wandering <ArrowUpRight size={12}/></button></footer>
-    {create && <Modal title="Where will your curiosity take you?" onClose={() => { if (!saving) setCreate(false); }}><p className="modal-description">Start with a topic or a question. You can connect the dots as you go.</p><form onSubmit={createMap}><label className="field-label">Your starting point<input autoFocus required maxLength={120} placeholder="Why do we dream?" value={title} onChange={event => setTitle(event.target.value)}/></label><label className="field-label">A little context <span>optional</span><textarea maxLength={1000} rows={3} placeholder="What makes this worth exploring?" value={description} onChange={event => setDescription(event.target.value)}/></label><label className="field-label">Topic<select value={newCategory} onChange={event => setNewCategory(event.target.value as TopicCategory)}>{categories.map(item => <option key={item}>{item}</option>)}</select></label><p className="privacy-note"><LockKeyhole size={14}/> Private until you choose to publish. Saved to this browser’s workspace.</p>{createError && <Notice message={createError}/>}<button disabled={saving || !title.trim()} className="button orange full-width">{saving ? <Spinner/> : <Plus size={17}/>} {saving ? "Making room for an idea…" : "Create your rabbit hole"}</button></form></Modal>}
+    {create && <CreateMap initialTitle={search.trim().slice(0, 120)} initialCategory={category} onClose={() => setCreate(false)} />}
     {about && <Modal title="One thought leads to another." onClose={() => setAbout(false)}><div className="how-step"><Compass/><div><h3>Start anywhere</h3><p>Pick a topic that interests you, or explore a public map.</p></div></div><div className="how-step"><GitBranch/><div><h3>Follow the connections</h3><p>Add branches, your own notes, and sources. Search Wikipedia for a new direction.</p></div></div><div className="how-step"><Share2/><div><h3>Pass the curiosity on</h3><p>Publish a map and share its link. Remix someone else’s map to make it your own.</p></div></div><Notice kind="info" message="This first version uses a browser-owned workspace. Clearing browser cookies removes access to your private maps. Share links work for others once this app is deployed."/></Modal>}
   </>;
 }
