@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://rabbithole:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell or .env}@db:5432/rabbithole"
+      APP_ORIGIN: "${APP_ORIGIN:-http://127.0.0.1:3000}"
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: rabbithole
+      POSTGRES_DB: rabbithole
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your shell or .env}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rabbithole -d rabbithole"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres-data:
