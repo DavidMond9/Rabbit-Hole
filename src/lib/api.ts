@@ -18,7 +18,7 @@ export function assertSameOrigin(request: NextRequest): void {
     if (!['http:', 'https:'].includes(supplied.protocol) || supplied.host !== host) throw new ApiError(403, 'Cross-origin changes are not allowed.');
   }
 }
-export async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): Promise<T> {
+export async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>, byteLimit = 65536): Promise<T> {
   if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') throw new ApiError(415, 'Send an application/json request.');
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError(400, 'A JSON body is required.');
@@ -28,7 +28,7 @@ export async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): 
     const { done, value } = await reader.read();
     if (done) break;
     bytes += value.byteLength;
-    if (bytes > 65536) { await reader.cancel(); throw new ApiError(413, 'Request is too large.'); }
+    if (bytes > byteLimit) { await reader.cancel(); throw new ApiError(413, 'Request is too large.'); }
     chunks.push(value);
   }
   let body: unknown;
