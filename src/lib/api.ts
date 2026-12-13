@@ -19,7 +19,7 @@ export function assertSameOrigin(request: NextRequest): void {
   }
 }
 export async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): Promise<T> {
-  if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) throw new ApiError(415, 'Send an application/json request.');
+  if (request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') throw new ApiError(415, 'Send an application/json request.');
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError(400, 'A JSON body is required.');
   const chunks: Uint8Array[] = [];
@@ -32,7 +32,13 @@ export async function parseBody<T>(request: NextRequest, schema: z.ZodType<T>): 
     chunks.push(value);
   }
   let body: unknown;
-  try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  try { const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
+    body = JSON.parse(text, (_key, value) => {
+      if (typeof value === 'string' && (value.includes('\0') || !value.isWellFormed())) {
+        throw new Error('Unsupported text encoding.');
+      }
+      return value;
+    }); }
   catch { throw new ApiError(400, 'The request body is not valid JSON.'); }
   return schema.parse(body);
 }

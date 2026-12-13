@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     const scope = p.get('scope') || 'discover';
     const q = p.get('q')?.trim();
     const category = p.get('category') || undefined;
-    if (!['discover', 'mine'].includes(scope) || (q && q.length > 120) || (category && !categories.includes(category as typeof categories[number]))) throw new ApiError(400, 'Invalid map filters.');
+    if (!['discover', 'mine'].includes(scope) || (q && (q.length > 120 || q.includes('\0'))) || (category && !categories.includes(category as typeof categories[number]))) throw new ApiError(400, 'Invalid map filters.');
     const limit = p.get('limit') ?? '60';
     const offset = p.get('offset') ?? '0';
     if (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 60 ||
