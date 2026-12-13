@@ -1,30 +1,12 @@
 "use client";
 
 import { HeroMap } from "@/features/library/HeroMap";
-import Link from "next/link";
+import { MapCard } from "@/features/library/MapCard";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Compass, ArrowDown, LockKeyhole, Share2 } from "lucide-react";
-import { api, categories, colors, Logo, Modal, Notice, Spinner } from "@/components/shared";
+import { api, categories, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapSummary, TopicCategory, TopicMap } from "@/lib/types";
-
-const categoryLabels: Record<string, string[]> = {
-  Science: ["The big question", "A new perspective", "Hidden patterns", "What comes next?"],
-  Nature: ["Living systems", "Under the surface", "Everything connects", "The wild unknown"],
-  Technology: ["An idea takes shape", "How it works", "Unexpected uses", "Possible futures"],
-  Culture: ["A shared story", "Where it began", "Art & expression", "Across the world"],
-  History: ["A moment in time", "Before the turning point", "The ripple effect", "What remains"],
-  Ideas: ["What if?", "A different lens", "The bigger picture", "Another possibility"],
-};
-
-function MapPreview({ map, index }: { map: MapSummary; index: number }) {
-  const labels = categoryLabels[map.category] || categoryLabels.Ideas;
-  return <div className={`map-preview variant-${index % 3}`} style={{ background: colors[map.category] }} aria-hidden="true">
-    <svg viewBox="0 0 370 198" preserveAspectRatio="xMidYMid slice"><path d="M185 93 C130 93 140 43 82 43 M185 93 C240 93 230 44 294 44 M185 93 C120 93 145 157 69 157 M185 93 C260 93 222 158 295 158" fill="none" stroke="currentColor" strokeWidth="1.4" /><circle cx="185" cy="93" r="29" fill="var(--paper)" stroke="currentColor" strokeWidth="1" /><circle cx="185" cy="93" r="18" fill="none" stroke="currentColor" strokeDasharray="2 4" opacity=".3" /><circle cx="185" cy="93" r="6" fill="currentColor" /><circle cx="83" cy="43" r="3" fill="currentColor" /><circle cx="294" cy="44" r="3" fill="currentColor" /><circle cx="69" cy="157" r="3" fill="currentColor" /><circle cx="295" cy="158" r="3" fill="currentColor" /></svg>
-    <span className="preview-label label-a">{labels[0]}</span><span className="preview-label label-b">{labels[1]}</span><span className="preview-label label-c">{labels[2]}</span><span className="preview-label label-d">{labels[3]}</span>
-    <span className="preview-open"><ArrowUpRight size={18} /></span>
-  </div>;
-}
 
 export default function Home() {
   const router = useRouter();
@@ -71,7 +53,7 @@ export default function Home() {
       <section className="explore-section" id="explore"><div className="section-heading"><div><div className="eyebrow section-kicker">{scope === "mine" ? "KEEP THE THREAD GOING" : "A FEW PLACES TO GET LOST"}</div><h2>{scope === "mine" ? "Your rabbit holes" : "Find your next rabbit hole"}<span className="hand-star">✳</span></h2></div><label className="search-box"><Search size={17}/><input aria-label="Search maps" placeholder="Find a topic, follow a thought…" value={search} onChange={event => setSearch(event.target.value)}/><kbd>↵</kbd></label></div>
       <div className="filter-row" aria-label="Filter by category">{["All topics", ...categories].map(item => <button key={item} className={`filter-chip ${category === item ? "selected" : ""}`} onClick={() => setCategory(item)} aria-pressed={category === item}>{item === "All topics" && <Compass size={14}/>} {item}</button>)}<span className="result-count">{loading ? "Finding connections…" : `${maps.length} ${maps.length === 1 ? "map" : "maps"} to explore`}</span></div>
       {error && <Notice message={error}/>}
-      <div className="map-grid">{loading ? [0,1,2].map(i => <div key={i} className="map-card skeleton-card"><div className="skeleton-image"/><div className="skeleton-line"/><div className="skeleton-line short"/></div>) : maps.map((map, index) => <Link href={`/map/${map.id}`} className="map-card" key={map.id}><MapPreview map={map} index={index}/><div className="card-body"><div className="card-category"><span style={{ background: colors[map.category] }}/>{map.category}{!map.isPublic && <LockKeyhole size={12}/>}</div><h3>{map.title}</h3><p>{map.description || "One question, a world of connections. Follow this thought and see where it goes."}</p><div className="card-footer"><span className="author"><span className="author-avatar">{map.author.slice(0,1).toUpperCase()}</span>{map.isOwner ? "You" : map.author}</span><span><GitBranch size={13}/>{map.nodeCount} ideas</span></div></div></Link>)}</div>
+      <div className="map-grid">{loading ? [0,1,2].map(i => <div key={i} className="map-card skeleton-card"><div className="skeleton-image"/><div className="skeleton-line"/><div className="skeleton-line short"/></div>) : maps.map((map, index) => <MapCard key={map.id} map={map} index={index}/>)}</div>
       {!loading && !error && maps.length === 0 && <div className="empty-state"><Compass size={35}/><h3>{scope === "mine" ? "Your next discovery starts here." : "A little further off the beaten path."}</h3><p>{scope === "mine" ? "Start with a question. Add a connection. See what grows." : "No maps match these filters. Try another topic, or make the first one."}</p><button className="button dark" onClick={() => setCreate(true)}><Plus size={16}/> Create a map</button></div>}
       </section>
       <section className="bottom-callout"><div className="callout-icon"><GitBranch size={27}/></div><div><h3>Some ideas are too interesting to keep to yourself.</h3><p>Make a map. Leave a trail. Give someone else a place to start.</p></div><button className="text-button" onClick={() => setCreate(true)}>Make something curious <ArrowRight size={18}/></button></section>

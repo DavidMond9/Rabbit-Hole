@@ -1,0 +1,9 @@
+.map-card .preview-label {
+  font-size: clamp(10px, .85vw, 13px);
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-grid .map-card { min-width: 0; overflow-wrap: anywhere; }
+.map-card .card-body > p { color: #5f695b; font-size: 13px; }
+.map-card .card-footer { color: #5f695b; font-size: 11px; }
