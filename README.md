@@ -2,18 +2,20 @@
 
 An exploration map for curious people. Start with a topic, follow a branch, attach a source, and make a map someone else can explore and remix.
 
-This repository contains a working full-stack foundation: a Next.js interface, a real database, ownership checks, public/private maps, and integration tests. It is a starting point for a product, not a claim of a production launch or proven audience demand.
+Rabbit Hole uses Next.js, React, TypeScript and PostgreSQL. Use embedded PGlite for local development or connect the same server to a PostgreSQL instance.
 
 ## Run locally
 
-Install Node.js 24 LTS, then run these commands from the project directory:
+Open the folder containing `package.json` in VS Code. Use Node.js 24 and run the following in the integrated terminal. On Windows you can use `npm.cmd` if PowerShell blocks `npm.ps1`.
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). No API key, Docker installation, or hosted database is needed to try the app. The first database request creates the schema and six public example maps.
+
+After installation, F5 starts **Debug Rabbit Hole**. The **Tasks: Run Task** menu includes development, coverage and verification commands. Use either F5 or `npm run dev` to start one server.
 
 Without `DATABASE_URL`, the app uses PGlite, an embedded PostgreSQL database persisted under `.data/rabbit-hole`. Keep that directory to preserve your local maps. Do not commit it. Use only one app process against this directory.
 
@@ -24,27 +26,26 @@ Without `DATABASE_URL`, the app uses PGlite, an embedded PostgreSQL database per
 - Navigate the interactive canvas and inspect notes and source links.
 - Search Wikipedia for source-backed branch suggestions. These are search results, not AI-generated research or verified conclusions.
 - Publish a map, copy its URL, and remix a visible map into an independent private copy.
+- Press `/` to search discovery, or use the magnifying glass in the map toolbar to find a topic. Use left and right to move between a parent and its children, up and down for siblings, and Home for the root.
+- Choose **Export map** for a versioned JSON backup or a source-linked Markdown outline. In **My maps**, choose **Import JSON** to restore a private copy.
 
-Ownership is tied to an HTTP-only browser cookie. “My maps” refers to this browser identity, not an account. A different browser cannot edit your private maps, and clearing the cookie loses access. This first version does not include account recovery, export, or cross-device sign-in. Preserve this browser's data while using the initial version; a database backup alone does not restore the browser's ownership cookie.
+An HttpOnly cookie grants access to maps created in this browser. It expires after one year. There is no account recovery or cross-device sign-in. Export valuable maps before clearing cookies. Restoring a backup creates new links and IDs.
 
 Publishing makes a map readable to anyone who can reach this server and allows them to remix it. A localhost link only works on the computer running the app. Public internet sharing requires deployment. Unpublishing hides the original; it does not delete copies someone already remixed.
 
-## Check the implementation
+## Verify changes
 
 ```sh
-npm run typecheck
-npm run build
+npm run format:check
+npm run coverage
+npm run verify
 ```
 
-With the app running in another terminal:
+`verify` checks TypeScript, builds the standalone server and runs unit, database, API and metadata tests on a free loopback port. It defaults to disposable in-memory PGlite. To exercise the pooled driver, set `TEST_DATABASE_URL` to a **dedicated empty test database**. The runner deliberately ignores your development `DATABASE_URL`.
 
-```sh
-npm test
-```
+For end-to-end checks, run `npx playwright install chromium` once, then `npm run verify:browser`. Alternatively, set `BROWSER_CHANNEL=chrome` to use installed Chrome. In PowerShell, set `$env:BROWSER_CHANNEL = 'chrome'` before running the command. The browser suite checks discovery, keyboard and mobile navigation, publication, independent remixes and JSON restore. `npm test` and `npm run test:browser` target an already running server at `BASE_URL` and create temporary maps.
 
-The API integration suite creates temporary maps and cleans them up. It checks database health, private-map isolation, unauthorized changes, branch persistence and deletion, publication and remix ownership, URL validation, and cross-origin mutation rejection. It does not depend on Wikipedia being online. To test another server, set `BASE_URL`; do not point the suite at a production instance with important data.
-
-GitHub Actions runs these checks against the standalone server and a disposable PostgreSQL 17 service on pushes and pull requests. Local tests exercise PGlite by default. The CI database password in the workflow is exclusively for that short-lived test service. A workflow file does not mean a hosted run has already passed.
+The coverage command measures nine directly imported logic modules. It excludes the Next server bundle and React rendering. CI applies the same gates and runs the standalone server against disposable PostgreSQL 17.
 
 ## Use PostgreSQL
 
@@ -54,7 +55,7 @@ Copy `.env.example` to `.env.local` and set:
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
 ```
 
-Use your provider's TLS connection string for a hosted database. The server applies the initial SQL migration and seeds example maps on first use. The PostgreSQL initialization path uses an advisory lock to coordinate multiple app instances. Changing the connection does **not** migrate existing PGlite data automatically.
+Use your provider's TLS connection string for a hosted database. The server applies pending SQL migrations in filename order and seeds example maps on first use. The PostgreSQL initialization path uses an advisory lock to coordinate multiple app instances. Changing the connection does **not** migrate existing PGlite data automatically.
 
 The database account currently needs schema-creation permission at startup. Before a larger deployment, move migrations into a dedicated release step and give the runtime account narrower permissions.
 
@@ -82,10 +83,14 @@ The container builds Next.js's standalone server, runs as a non-root user, and c
 
 ```text
 src/app/            Pages and API route handlers
-src/components/     Interactive interface components
+src/components/     Shared interface components
+src/features/       Discovery, editor and import workflows
+src/styles/         Ordered global styles
 src/lib/            Shared types, validation, identity, database and map services
 migrations/         PostgreSQL schema
-tests/              HTTP integration tests
+tests/              Unit, database and HTTP integration tests
+e2e/                Playwright browser workflows
+scripts/            Standalone startup and isolated verification
 docs/               Architecture and product roadmap
 .github/workflows/  Continuous integration
 ```
@@ -94,6 +99,6 @@ See [the architecture and growth plan](docs/architecture.md) for the system boun
 
 ## Repository
 
-The project repository is [DavidMond9/Rabbit-Hole](https://github.com/DavidMond9/Rabbit-Hole).
+The configured GitHub destination is [DavidMond9/Rabbit-Hole](https://github.com/DavidMond9/Rabbit-Hole).
 
 Use focused branches and pull requests for changes to the ownership model, schema, or public API. Keep `.env.local`, database files, and credentials out of Git. Hosting remains separate from source control.
