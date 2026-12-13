@@ -1,0 +1,4 @@
+{
+  "search.exclude": { "**/.data": true, "**/.next": true, "**/test-results": true },
+  "files.watcherExclude": { "**/.data/**": true, "**/.next/**": true }
+}
