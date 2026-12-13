@@ -10,7 +10,13 @@ export async function GET(request: NextRequest) {
     const q = p.get('q')?.trim();
     const category = p.get('category') || undefined;
     if (!['discover', 'mine'].includes(scope) || (q && q.length > 120) || (category && !categories.includes(category as typeof categories[number]))) throw new ApiError(400, 'Invalid map filters.');
-    return { maps: await listMaps(owner, { scope, q, category }) };
+    const limit = p.get('limit') ?? '60';
+    const offset = p.get('offset') ?? '0';
+    if (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 60 ||
+        !/^\d+$/.test(offset) || Number(offset) > 2147483647) {
+      throw new ApiError(400, 'Use an integer limit of 1–60 and a non-negative integer offset.');
+    }
+    return listMaps(owner, { scope, q, category, limit: Number(limit), offset: Number(offset) });
   });
 }
 export async function POST(request: NextRequest) {
