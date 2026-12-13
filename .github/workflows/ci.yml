@@ -22,8 +22,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: postgresql://rabbit_ci:ci-only-disposable-password@127.0.0.1:5432/rabbit_hole_test
-      APP_ORIGIN: http://127.0.0.1:3000
+      TEST_DATABASE_URL: postgresql://rabbit_ci:ci-only-disposable-password@127.0.0.1:5432/rabbit_hole_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -31,25 +30,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
-      - name: Run integration tests against standalone server and PostgreSQL
-        shell: bash
-        run: |
-          mkdir -p .next/standalone/public .next/standalone/.next/static .next/standalone/migrations
-          cp -R public/. .next/standalone/public/
-          cp -R .next/static/. .next/standalone/.next/static/
-          cp -R migrations/. .next/standalone/migrations/
-          HOSTNAME=127.0.0.1 PORT=3000 node .next/standalone/server.js > /tmp/rabbit-hole-server.log 2>&1 &
-          server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/rabbit-hole-server.log' EXIT
-          ready=false
-          for attempt in {1..60}; do
-            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
-              ready=true
-              break
-            fi
-            sleep 1
-          done
-          test "$ready" = true
-          npm test
+      - run: npm run coverage
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-diagnostics
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 5
