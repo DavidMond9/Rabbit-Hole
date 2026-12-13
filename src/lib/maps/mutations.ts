@@ -45,16 +45,17 @@ export async function remixMap(id: string, owner: string): Promise<TopicMap> {
     await checkMapLimit(sql, owner, db.kind);
     const newId = randomUUID();
     await sql.query('INSERT INTO maps (id,owner_hash,title,description,category,remix_of) VALUES ($1,$2,$3,$4,$5,$6)', [newId, owner, source.title, source.description, source.category, source.id]);
-    const ids = new Map(source.nodes.map((node) => [node.id, randomUUID()]));
-    const pending = [...source.nodes];
-    const inserted = new Set<string>();
-    while (pending.length) {
-      const index = pending.findIndex((node) => !node.parentId || inserted.has(node.parentId));
-      if (index < 0) throw new ApiError(500, 'The source map contains an invalid branch.');
-      const [node] = pending.splice(index, 1);
-      await sql.query('INSERT INTO nodes (id,map_id,parent_id,title,description,source_url,x,y) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [ids.get(node.id), newId, node.parentId ? ids.get(node.parentId) : null, node.title, node.description, node.sourceUrl, node.x, node.y]);
-      inserted.add(node.id);
-    }
+    // The self-referencing FK is checked at statement end. Bulk insert works
+    // regardless of whether any particular parent precedes its descendants.
+    await sql.query(`
+      WITH copies AS MATERIALIZED (
+        SELECT n.*, gen_random_uuid()::text AS copy_id FROM nodes n WHERE n.map_id=$1
+      )
+      INSERT INTO nodes (id, map_id, parent_id, title, description, source_url, x, y)
+      SELECT child.copy_id, $2, parent.copy_id, child.title, child.description,
+             child.source_url, child.x, child.y
+      FROM copies child LEFT JOIN copies parent ON child.parent_id=parent.id`,
+      [id, newId]);
     return readMap(sql, newId, owner);
   });
 }
