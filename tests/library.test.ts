@@ -20,10 +20,25 @@ test("unknown scope and category revert to discovery and long search terms are b
 });
 
 test("a repeated boundary map updates in place without shifting the next server offset", () => {
-  const first = { maps: [{ id: "a", title: "First" }, { id: "b", title: "Old" }], offset: 2 };
-  const page = { maps: [{ id: "b", title: "New" }, { id: "c", title: "Third" }], hasMore: true };
+  const first = {
+    maps: [
+      { id: "a", title: "First" },
+      { id: "b", title: "Old" },
+    ],
+    offset: 2,
+  };
+  const page = {
+    maps: [
+      { id: "b", title: "New" },
+      { id: "c", title: "Third" },
+    ],
+    hasMore: true,
+  };
   const result = mergePage(first, page);
-  assert.deepEqual(result.maps.map(m => m.title), ["First", "New", "Third"]);
+  assert.deepEqual(
+    result.maps.map((m) => m.title),
+    ["First", "New", "Third"],
+  );
   assert.equal(result.offset, 4);
   assert.equal(result.hasMore, true);
   assert.equal(first.maps[1].title, "Old");

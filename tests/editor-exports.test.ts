@@ -3,16 +3,43 @@ import assert from "node:assert/strict";
 import { exportName, exportJSON, exportMarkdown } from "../src/features/editor/exports.ts";
 import type { TopicMap } from "../src/lib/types";
 
-const root = { id: "root", parentId: null, title: "Ocean", description: "Waves", sourceUrl: null, x: 1, y: 2 };
-const child = { ...root, id: "child", parentId: "root", title: "Currents", sourceUrl: "https://example.org/" };
+const root = {
+  id: "root",
+  parentId: null,
+  title: "Ocean",
+  description: "Waves",
+  sourceUrl: null,
+  x: 1,
+  y: 2,
+};
+const child = {
+  ...root,
+  id: "child",
+  parentId: "root",
+  title: "Currents",
+  sourceUrl: "https://example.org/",
+};
 const map: TopicMap = {
-  id: "private-id", title: "Ocean", description: "One map", category: "Science", isOwner: true,
-  isPublic: false, author: "Explorer", nodes: [child, root], remixOf: null, updatedAt: "", createdAt: "",
+  id: "private-id",
+  title: "Ocean",
+  description: "One map",
+  category: "Science",
+  isOwner: true,
+  isPublic: false,
+  author: "Explorer",
+  nodes: [child, root],
+  remixOf: null,
+  updatedAt: "",
+  createdAt: "",
 };
 
 test("JSON preserves coordinates and parent references while excluding ownership and publication metadata", () => {
   assert.deepEqual(JSON.parse(exportJSON(map)), {
-    title: "Ocean", description: map.description, category: map.category, version: 1, nodes: map.nodes,
+    title: "Ocean",
+    description: map.description,
+    category: map.category,
+    version: 1,
+    nodes: map.nodes,
   });
 });
 

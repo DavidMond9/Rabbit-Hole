@@ -1,13 +1,31 @@
 .map-card .preview-label {
-  font-size: clamp(10px, .85vw, 13px);
+  font-size: clamp(10px, 0.85vw, 13px);
   max-width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.map-grid .map-card { min-width: 0; overflow-wrap: anywhere; }
-.map-card .card-body > p { color: #5f695b; font-size: 13px; }
-.map-card .card-footer { color: #5f695b; font-size: 11px; }
+.map-grid .map-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.map-card .card-body > p {
+  color: #5f695b;
+  font-size: 13px;
+}
+.map-card .card-footer {
+  color: #5f695b;
+  font-size: 11px;
+}
 
-.explore-section .more-maps { display: flex; margin: 24px auto; }
+.explore-section .more-maps {
+  display: flex;
+  margin: 24px auto;
+}
 
-.library-actions { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.library-actions {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}

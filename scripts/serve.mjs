@@ -7,6 +7,6 @@ if (process.env.PGLITE_DATA_DIR !== "memory://") {
   process.env.PGLITE_DATA_DIR = resolve(process.env.PGLITE_DATA_DIR || ".data/rabbit-hole");
 }
 for (const directory of ["public", ".next/static", "migrations"]) {
-  await cp(directory, ".next/standalone/" + directory, {recursive: true});
+  await cp(directory, ".next/standalone/" + directory, { recursive: true });
 }
 await import("../.next/standalone/server.js");

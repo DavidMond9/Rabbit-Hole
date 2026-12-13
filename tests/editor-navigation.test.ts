@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { findTopics, linkedTopic, nextTopic, branchSize } from "../src/features/editor/navigation.ts";
 
-const root = { id: "root", title: "History", description: "Café history", parentId: null, sourceUrl: null, x: 0, y: 0 };
+const root = {
+  id: "root",
+  title: "History",
+  description: "Café history",
+  parentId: null,
+  sourceUrl: null,
+  x: 0,
+  y: 0,
+};
 const child = { ...root, id: "a", parentId: "root", title: "Cafés" };
 const nodes = [root, child];
 test("search normalizes accents and prioritizes title hits without mutating the graph", () => {

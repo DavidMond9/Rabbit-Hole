@@ -30,17 +30,23 @@ export function useMaps(filters: Filters) {
     if (!state.loading || state.query !== query) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const timer = window.setTimeout(async () => {
-      try {
-        const page = await api<Page>(pageUrl(query, state.offset), { signal });
-        if (!signal.aborted) setState({ ...state, ...mergePage(state, page), loading: false, error: "" });
-      } catch (reason) {
-        if (!signal.aborted) setState({
-          ...state, loading: false,
-          error: reason instanceof Error ? reason.message : "Unable to load maps.",
-        });
-      }
-    }, state.offset ? 0 : wait);
+    const timer = window.setTimeout(
+      async () => {
+        try {
+          const page = await api<Page>(pageUrl(query, state.offset), { signal });
+          if (!signal.aborted)
+            setState({ ...state, ...mergePage(state, page), loading: false, error: "" });
+        } catch (reason) {
+          if (!signal.aborted)
+            setState({
+              ...state,
+              loading: false,
+              error: reason instanceof Error ? reason.message : "Unable to load maps.",
+            });
+        }
+      },
+      state.offset ? 0 : wait,
+    );
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -53,6 +59,6 @@ export function useMaps(filters: Filters) {
     ...current,
     loading: current.loading && !current.maps.length,
     loadingMore: current.loading && current.maps.length > 0,
-    loadMore: () => setState(previous => ({ ...previous, loading: true, error: "" })),
+    loadMore: () => setState((previous) => ({ ...previous, loading: true, error: "" })),
   };
 }

@@ -13,7 +13,7 @@ export function mergePage<T extends { id: string }>(
   current: { maps: T[]; offset: number },
   page: { maps: T[]; hasMore: boolean },
 ) {
-  const unique = new Map(current.maps.map(map => [map.id, map]));
+  const unique = new Map(current.maps.map((map) => [map.id, map]));
   for (const map of page.maps) unique.set(map.id, map);
   return {
     maps: [...unique.values()],

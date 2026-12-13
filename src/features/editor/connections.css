@@ -1,7 +1,37 @@
-.connections { margin: 18px 0; max-height: 240px; overflow-y: auto; }
-.connections button { display:flex; align-items:center; width:100%; gap:10px; text-align:left; font-size:13px; min-height:40px; padding:10px 5px; color:var(--green); border:0; border-bottom:1px solid var(--line); background:transparent; }
-.connections span { flex:1; overflow-wrap:anywhere; }
-.connections svg { flex-shrink:0; color:var(--orange-dark); }
-.connections button:is(:hover,:focus-visible) { background:#edf2e7; outline-offset:-2px; }
-#selected-topic { scroll-margin-top:84px; }
-#selected-topic:focus { outline:none; }
+.connections {
+  margin: 18px 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.connections button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 10px;
+  text-align: left;
+  font-size: 13px;
+  min-height: 40px;
+  padding: 10px 5px;
+  color: var(--green);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.connections span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.connections svg {
+  flex-shrink: 0;
+  color: var(--orange-dark);
+}
+.connections button:is(:hover, :focus-visible) {
+  background: #edf2e7;
+  outline-offset: -2px;
+}
+#selected-topic {
+  scroll-margin-top: 84px;
+}
+#selected-topic:focus {
+  outline: none;
+}

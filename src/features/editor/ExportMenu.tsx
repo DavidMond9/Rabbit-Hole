@@ -17,18 +17,37 @@ export function ExportMenu({ map }: { map: TopicMap }) {
     setOpen(false);
   }
 
-  return <>
-    <button className="icon-button" aria-label="Export map" title="Export map"
-      onClick={() => setOpen(true)}><Download size={17}/></button>
-    {open && <Modal title="Export map" onClose={() => setOpen(false)}>
-      <p className="modal-description">Download all {map.nodes.length} topics, notes and source links. Exporting keeps your sharing settings unchanged.</p>
-      <button className="button dark full-width" onClick={() => download(exportJSON(map), "application/json", ".json")}>
-        Download JSON
+  return (
+    <>
+      <button
+        className="icon-button"
+        aria-label="Export map"
+        title="Export map"
+        onClick={() => setOpen(true)}
+      >
+        <Download size={17} />
       </button>
-      <button className="button subtle full-width" style={{ marginTop: 10 }}
-        onClick={() => download(exportMarkdown(map), "text/markdown", ".md")}>
-        Download Markdown outline
-      </button>
-    </Modal>}
-  </>;
+      {open && (
+        <Modal title="Export map" onClose={() => setOpen(false)}>
+          <p className="modal-description">
+            Download all {map.nodes.length} topics, notes and source links. Exporting keeps your sharing
+            settings unchanged.
+          </p>
+          <button
+            className="button dark full-width"
+            onClick={() => download(exportJSON(map), "application/json", ".json")}
+          >
+            Download JSON
+          </button>
+          <button
+            className="button subtle full-width"
+            style={{ marginTop: 10 }}
+            onClick={() => download(exportMarkdown(map), "text/markdown", ".md")}
+          >
+            Download Markdown outline
+          </button>
+        </Modal>
+      )}
+    </>
+  );
 }

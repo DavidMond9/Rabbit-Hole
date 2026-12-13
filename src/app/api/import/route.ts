@@ -5,7 +5,11 @@ import { restore } from "@/features/import/restore";
 import { backupBytes } from "@/features/import/limits";
 
 export async function POST(request: NextRequest) {
-  return apiRoute(request,async owner => ({
-    map: await restore(owner!,await parseBody(request,backupSchema,backupBytes)),
-  }),{write:true,status:201});
+  return apiRoute(
+    request,
+    async (owner) => ({
+      map: await restore(owner!, await parseBody(request, backupSchema, backupBytes)),
+    }),
+    { write: true, status: 201 },
+  );
 }

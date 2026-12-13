@@ -17,21 +17,25 @@ export function findTopics(nodes: MapNode[], query: string) {
 
 export function linkedTopic(nodes: MapNode[], hash: string) {
   const id = new URLSearchParams(hash.replace(/^#/, "")).get("topic");
-  return nodes.find(node => node.id === id);
+  return nodes.find((node) => node.id === id);
 }
 
 export function nextTopic(nodes: MapNode[], current: MapNode, key: string) {
   switch (key) {
-    case "Home": return nodes.find(node => !node.parentId);
-    case "ArrowLeft": return nodes.find(node => node.id === current.parentId);
-    case "ArrowRight": return nodes.find(node => node.parentId === current.id);
+    case "Home":
+      return nodes.find((node) => !node.parentId);
+    case "ArrowLeft":
+      return nodes.find((node) => node.id === current.parentId);
+    case "ArrowRight":
+      return nodes.find((node) => node.parentId === current.id);
     case "ArrowUp":
     case "ArrowDown": {
-      const siblings = nodes.filter(node => node.parentId === current.parentId);
-      const index = siblings.findIndex(node => node.id === current.id);
+      const siblings = nodes.filter((node) => node.parentId === current.parentId);
+      const index = siblings.findIndex((node) => node.id === current.id);
       return siblings[index + (key === "ArrowUp" ? -1 : 1)];
     }
-    default: return undefined;
+    default:
+      return undefined;
   }
 }
 

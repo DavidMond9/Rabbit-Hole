@@ -1,21 +1,105 @@
-.hero-copy > p, .workspace-intro p, .card-body > p, .node-description, .modal-description, .map-heading-overlay p, .how-step p, .sidebar-help, .empty-state p { color: #53614f; }
-.hero-copy > p {font-size: 15px;}
-.node-description, .modal-description, .card-body > p {font-size: 14px;}
-.button.orange {background: #bd4c23;}
-.hero h1 em, .workspace-intro h1 em {color:#62745b;}
-.node-type, .node-bottom, .source-link small, .source-link strong, .sidebar-bottom, .sidebar-bottom strong, .publish-setting p, .share-link input, .notice.info, .privacy-note, .map-heading-overlay .eyebrow, .category-tag, .field-label > span, .canvas-hint, .result-count, .suggestion-heading > span, .filter-chip:not(.selected) { color:#54634f; }
-.node-type { font-size:9px; }
-.node-bottom, .category-tag, .privacy-note, .sidebar-bottom, .filter-chip, .canvas-hint, .source-link small {font-size:11px;}
-.sidebar-help, .publish-setting p, .source-link strong, .share-link input, .field-label { font-size:12px; }
-.field-label input, .field-label textarea, .field-label select, .suggestion-search input {font-size:14px;}
-@media (max-width:590px) {
-  .map-cursor,.map-footnote {display:none;}
-  .hero-copy > p {font-size:14px;}
-  .map-header {gap:5px;}
-  .map-header-actions {gap:3px;}
-  .map-header-left .header-separator, .map-header-left .back-link svg {display:none;}
-  .map-header .map-header-actions .button {white-space:nowrap;}
-  .map-header-left .back-link {font-size:11px;}
-  .map-heading-title h1 {font-size:24px;}
-  .field-label input, .field-label textarea, .field-label select, .suggestion-search input, .search-box input {font-size:16px;}
+.hero-copy > p,
+.workspace-intro p,
+.card-body > p,
+.node-description,
+.modal-description,
+.map-heading-overlay p,
+.how-step p,
+.sidebar-help,
+.empty-state p {
+  color: #53614f;
+}
+.hero-copy > p {
+  font-size: 15px;
+}
+.node-description,
+.modal-description,
+.card-body > p {
+  font-size: 14px;
+}
+.button.orange {
+  background: #bd4c23;
+}
+.hero h1 em,
+.workspace-intro h1 em {
+  color: #62745b;
+}
+.node-type,
+.node-bottom,
+.source-link small,
+.source-link strong,
+.sidebar-bottom,
+.sidebar-bottom strong,
+.publish-setting p,
+.share-link input,
+.notice.info,
+.privacy-note,
+.map-heading-overlay .eyebrow,
+.category-tag,
+.field-label > span,
+.canvas-hint,
+.result-count,
+.suggestion-heading > span,
+.filter-chip:not(.selected) {
+  color: #54634f;
+}
+.node-type {
+  font-size: 9px;
+}
+.node-bottom,
+.category-tag,
+.privacy-note,
+.sidebar-bottom,
+.filter-chip,
+.canvas-hint,
+.source-link small {
+  font-size: 11px;
+}
+.sidebar-help,
+.publish-setting p,
+.source-link strong,
+.share-link input,
+.field-label {
+  font-size: 12px;
+}
+.field-label input,
+.field-label textarea,
+.field-label select,
+.suggestion-search input {
+  font-size: 14px;
+}
+@media (max-width: 590px) {
+  .map-cursor,
+  .map-footnote {
+    display: none;
+  }
+  .hero-copy > p {
+    font-size: 14px;
+  }
+  .map-header {
+    gap: 5px;
+  }
+  .map-header-actions {
+    gap: 3px;
+  }
+  .map-header-left .header-separator,
+  .map-header-left .back-link svg {
+    display: none;
+  }
+  .map-header .map-header-actions .button {
+    white-space: nowrap;
+  }
+  .map-header-left .back-link {
+    font-size: 11px;
+  }
+  .map-heading-title h1 {
+    font-size: 24px;
+  }
+  .field-label input,
+  .field-label textarea,
+  .field-label select,
+  .suggestion-search input,
+  .search-box input {
+    font-size: 16px;
+  }
 }

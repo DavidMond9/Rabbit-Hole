@@ -1,19 +1,130 @@
-.map-loading { min-height: 65vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; color: #879778; }
-.map-loading h1 { font: 400 35px var(--serif); color: var(--ink); }
-.map-loading .notice { max-width: 550px; }
-.map-loading .button { margin-top: 18px; }
-.floating-error { position: fixed; bottom: 25px; left: 25px; z-index: 10; max-width: min(500px, calc(100vw - 50px)); display: flex; align-items: center; background: #fae7df; border: 1px solid #efcabc; border-radius: 6px; padding-right: 6px; }
-.floating-error .notice { border: 0; margin: 0; }
-.toast { position: fixed; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fafbf4; padding: 13px 19px; border-radius: 7px; box-shadow: 0 6px 25px #2b40232a; font-size: 12px; display: flex; align-items: center; gap: 8px; z-index: 15; max-width: calc(100% - 32px); }
-.publish-setting { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 18px 0; margin-bottom: 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.publish-setting strong { font-size: 12px; font-weight: 500; }
-.publish-setting p { font-size: 10px; color: #98a18a; margin: 8px 0 0; line-height: 1.5; }
-.toggle { background: #d5ddca; border: 0; height: 24px; width: 43px; border-radius: 20px; padding: 3px; flex-shrink: 0; transition: background .2s; }
-.toggle>span { display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0002; transition: transform .2s; }
-.toggle.on { background: var(--orange); }
-.toggle.on>span { transform: translateX(19px); }
-.share-link { display: flex; gap: 5px; border: 1px solid #dce3cf; padding: 5px 6px 5px 10px; border-radius: 5px; margin: 18px 0; }
-.share-link input { flex: 1; width: 100%; border: 0; background: none; color: #89987a; font-size: 11px; }
-.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 50% { opacity: .5; } }
+.map-loading {
+  min-height: 65vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  color: #879778;
+}
+.map-loading h1 {
+  font: 400 35px var(--serif);
+  color: var(--ink);
+}
+.map-loading .notice {
+  max-width: 550px;
+}
+.map-loading .button {
+  margin-top: 18px;
+}
+.floating-error {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  z-index: 10;
+  max-width: min(500px, calc(100vw - 50px));
+  display: flex;
+  align-items: center;
+  background: #fae7df;
+  border: 1px solid #efcabc;
+  border-radius: 6px;
+  padding-right: 6px;
+}
+.floating-error .notice {
+  border: 0;
+  margin: 0;
+}
+.toast {
+  position: fixed;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--green);
+  color: #fafbf4;
+  padding: 13px 19px;
+  border-radius: 7px;
+  box-shadow: 0 6px 25px #2b40232a;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 15;
+  max-width: calc(100% - 32px);
+}
+.publish-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 0;
+  margin-bottom: 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.publish-setting strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.publish-setting p {
+  font-size: 10px;
+  color: #98a18a;
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+.toggle {
+  background: #d5ddca;
+  border: 0;
+  height: 24px;
+  width: 43px;
+  border-radius: 20px;
+  padding: 3px;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+.toggle > span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0002;
+  transition: transform 0.2s;
+}
+.toggle.on {
+  background: var(--orange);
+}
+.toggle.on > span {
+  transform: translateX(19px);
+}
+.share-link {
+  display: flex;
+  gap: 5px;
+  border: 1px solid #dce3cf;
+  padding: 5px 6px 5px 10px;
+  border-radius: 5px;
+  margin: 18px 0;
+}
+.share-link input {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: #89987a;
+  font-size: 11px;
+}
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
