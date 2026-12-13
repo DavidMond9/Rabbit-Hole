@@ -1,19 +1,27 @@
-# Rabbit Hole implementation contract
+# Rabbit Hole API
 
-Stack: Next.js App Router, TypeScript, React, plain CSS, lucide-react, PostgreSQL via pg with persistent PGlite fallback. Shared types src/lib/types.ts. All API responses JSON; errors {error:string} and appropriate status. Browser ownership via secure random httpOnly cookie. Never return owner credentials. Cross-origin mutation protection. Public maps readable by anyone; private maps and all writes owner-only. Seed maps public, immutable to visitors; remix to edit.
+The Next.js handlers under `src/app/api` use JSON. The first successful write sets a random HttpOnly workspace cookie. Keep that cookie on subsequent requests. The server stores a hash of the identity. Requests without it can read only public maps. Send `Content-Type: application/json` when supplying a body. Use the same origin as the app for browser writes.
 
-GET /api/maps?scope=discover|mine&q=text&category=Science returns {maps:MapSummary[]}. Discover only public. Mine returns session-owned. Filter optional. Limit 60.
-POST /api/maps body {title,description?,category?} returns {map:TopicMap}, root node automatically created. Private initially.
-GET /api/maps/:id returns {map:TopicMap}.
-PATCH /api/maps/:id body {title?,description?,category?,isPublic?} returns {map:TopicMap}.
-DELETE /api/maps/:id returns {ok:true}.
-POST /api/maps/:id/remix returns {map:TopicMap}, copies visible map, private owned copy.
-POST /api/maps/:id/nodes body {parentId,title,description?,sourceUrl?,x?,y?} returns {map:TopicMap}.
-PATCH /api/maps/:id/nodes/:nodeId body {title?,description?,sourceUrl?,x?,y?} returns {map:TopicMap}.
-DELETE /api/maps/:id/nodes/:nodeId removes branch descendants; cannot delete root; returns {map:TopicMap}.
-GET /api/suggestions?q=topic returns {suggestions:TopicSuggestion[]}; real Wikipedia search, graceful explicit service failure, no fabricated results.
-GET /api/health returns {ok:true,database:"pglite"|"postgres"}.
+| Method | Path | Request and result |
+|---|---|---|
+| GET | `/api/maps` | Optional `scope=discover\|mine`, `q`, `category`, `offset`, `limit`. Returns `{maps, hasMore}` with node counts and up to four branch titles per summary. |
+| POST | `/api/maps` | Supply `title` and optional `description` and `category`. Creates a private map with one root. |
+| GET | `/api/maps/:id` | Returns the visible map including its node tree, coordinates and sources. |
+| PATCH | `/api/maps/:id` | Update one or more of `title`, `description`, `category`, `isPublic`. |
+| DELETE | `/api/maps/:id` | Removes the map and nodes. Returns `{ok:true}`. Independent copies survive. |
+| POST | `/api/maps/:id/remix` | Copies a visible map to the caller’s private workspace with new IDs. |
+| POST | `/api/maps/:id/nodes` | Supply `parentId`, `title` and optional `description`, `sourceUrl`, `x`, `y`. Omit coordinates for automatic placement. |
+| PATCH | `/api/maps/:id/nodes/:nodeId` | Update title, notes, source or position. Send `sourceUrl:null` to remove the link. |
+| DELETE | `/api/maps/:id/nodes/:nodeId` | Delete a branch and descendants. The root cannot be deleted independently. |
+| POST | `/api/import` | Supply a version 1 JSON export. Restores a new private copy in one transaction. |
+| GET | `/api/suggestions?q=topic` | Returns up to six Wikipedia results in `{suggestions}`. Query length must be 2–120. |
+| GET | `/api/health` | Returns `ok` and `database` after a successful database query. |
 
-UI owns src/app/page.tsx, src/app/layout.tsx, src/app/globals.css, src/app/map/[id]/page.tsx and src/components/**. API agent owns src/app/api/**, src/lib/** except types.ts, migrations/**. Testing/docs agent owns tests/**, README.md, docs/**, .github/**, Dockerfile and compose.yaml. Root owns config/package and integration.
+Map reads, imports and mutations return `{map}` unless otherwise indicated. See [response types](src/lib/types.ts), [input validation](src/lib/validation.ts) and [backup validation](src/features/import/schema.ts). Creation succeeds with HTTP 201.
 
-Product: elegant light ivory editorial science-exploration app, orange accent, very dark green text, serif headings; real interactive node canvas, discovery gallery, category filtering, new-map dialog, source detail sidebar, add branch, Wikipedia suggestions, publish/unpublish, remix, share/copy link. No claims of AI generation. Guest ownership UX explains saved in this browser, no account sync yet. Public link is local until deployed.
+## Invariants
+
+- Search matches literal text in map and node titles or notes. Pages default to 60 items and accept a limit of 1–60. Requests sort by most recent edit, then ID. Concurrent edits can move offset boundaries.
+- Each workspace can hold 200 maps, each map up to 200 topics. Standard writes accept 64 KiB. Restores accept up to 7 MiB to accommodate escaped Unicode and long notes.
+- An export contains `version`, `title`, `description`, `category` and `nodes`. Each node has `id`, `parentId`, `title`, `description`, `sourceUrl`, `x` and `y`. Exactly one root has a null parent. All other nodes must be reachable from that root.
+- Errors contain `{error}`. Malformed input returns 400, oversized input 413 and unsupported media 415. Unknown or inaccessible private maps return 404. Non-owner writes to public maps return 403. Workspace quotas return 429. Wikipedia outages return 503 without blocking manual editing.
