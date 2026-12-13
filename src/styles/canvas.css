@@ -1,0 +1,38 @@
+.map-app { height: 100dvh; overflow: hidden; }
+.map-header { min-height: 70px; border-bottom: 1px solid var(--line); padding: 0 25px; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--surface); }
+.map-header-left, .map-header-actions { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.map-header-left { flex: 1; }
+.header-separator { height: 24px; width: 1px; background: var(--line); margin: 0 3px; }
+.back-link { font-size: 11px; display: flex; align-items: center; gap: 7px; color: #849076; }
+.back-link:hover { color: var(--orange); }
+.map-header-title { font-size: 12px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.visibility-label { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; padding: 5px 7px; border: 1px solid #e4e7db; border-radius: 4px; color: #9ba38e; }
+.avatar-button { width: 31px; height: 31px; border-radius: 50%; background: #e8ecdf; display: grid; place-items: center; color: #7b8e68; font: 15px var(--serif); }
+.map-body { display: flex; height: calc(100dvh - 70px); }
+.map-workspace { position: relative; flex: 1; min-width: 0; overflow: hidden; background-color: #f8f8f2; background-image: radial-gradient(#cbd2c0 .8px, transparent .8px); background-size: 22px 22px; }
+.map-heading-overlay { position: absolute; left: 32px; top: 30px; z-index: 3; max-width: calc(100% - 64px); pointer-events: none; padding-right: 12px; background: linear-gradient(90deg, #f8f8f2ed 80%, #f8f8f200); }
+.map-heading-overlay .eyebrow { font-size: 8px; }
+.map-heading-overlay .eyebrow span { color: #bec4b3; margin: 0 5px; }
+.map-heading-title { display: flex; align-items: center; gap: 10px; }
+.map-heading-title h1 { font: 400 31px/1.2 var(--serif); letter-spacing: -.7px; margin: 10px 0 8px; }
+.map-heading-title button { pointer-events: auto; }
+.map-heading-overlay p { max-width: 530px; color: #99a08e; font-size: 11px; line-height: 1.7; margin: 0; max-height: 40px; overflow: hidden; }
+.graph-canvas { height: 100%; width: 100%; position: relative; cursor: grab; touch-action: none; }
+.graph-canvas.panning { cursor: grabbing; }
+.graph-world { position: absolute; left: 50%; top: 53%; width: 0; height: 0; transform-origin: 0 0; }
+.graph-edges { position: absolute; top: 0; left: 0; width: 1px; height: 1px; pointer-events: none; }
+.edge { fill: none; stroke: #b7c2aa; stroke-width: 1.6px; }
+.active-edge { stroke: #d28a60; stroke-width: 2px; }
+.graph-node { position: absolute; transform: translate(-50%, -50%); width: 226px; min-height: 104px; text-align: left; display: flex; flex-direction: column; border: 1px solid #d7decb; background: #fdfcf8; border-radius: 9px; box-shadow: 0 4px 15px #3c53280a; padding: 14px 16px 11px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.graph-node:hover { border-color: #9eae8c; box-shadow: 0 5px 20px #3c532817; z-index: 1; }
+.graph-node.selected-node { border: 1.5px solid #d38356; box-shadow: 0 0 0 4px #d3835614, 0 4px 15px #3c53280a; z-index: 2; }
+.graph-node.root-node { background: var(--node-color, #e6eddb); width: 245px; }
+.node-type { display: flex; align-items: center; gap: 5px; font-size: 7px; letter-spacing: 1.3px; color: #96a084; }
+.node-dot { width: 5px; height: 5px; border-radius: 50%; background: #9ba98c; }
+.node-title { font: 400 21px/1.2 var(--serif); margin: 10px 0 12px; overflow-wrap: anywhere; }
+.node-bottom { border-top: 1px solid #c7d1ba50; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; font-size: 8px; color: #9aa68b; }
+.canvas-bottom { position: absolute; bottom: 21px; left: 25px; right: 25px; display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: none; z-index: 4; }
+.canvas-hint { display: flex; align-items: center; gap: 7px; font-size: 9px; color: #97a08c; background: #f8f8f2e6; padding: 5px 0; }
+.canvas-controls { display: flex; align-items: center; gap: 3px; border: 1px solid #dfe4d4; border-radius: 7px; background: #fdfcf8; padding: 3px; pointer-events: auto; box-shadow: 0 3px 12px #22321d05; }
+.canvas-controls>span { font-size: 10px; min-width: 34px; text-align: center; color: #8e9981; }
+.canvas-controls .control-divider { width: 1px; min-width: 1px; height: 18px; background: var(--line); margin: 0 3px; }

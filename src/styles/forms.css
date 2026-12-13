@@ -1,0 +1,22 @@
+.modal { border: 1px solid #e0e3d5; border-radius: 13px; background: var(--paper); color: var(--ink); padding: 28px; width: min(490px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); overflow: auto; box-shadow: 0 24px 90px #172a2430; }
+.modal::backdrop { background: #17251d65; backdrop-filter: blur(3px); }
+.modal-heading { display: flex; align-items: flex-start; gap: 15px; justify-content: space-between; }
+.modal-heading h2 { font: 400 27px/1.17 var(--serif); margin: 2px 0 0; letter-spacing: -.5px; }
+.icon-button { width: 31px; height: 31px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 5px; padding: 0; background: transparent; flex-shrink: 0; color: #78846e; }
+.icon-button:hover { background: #e9ecdf; color: var(--ink); }
+.modal-description { font-size: 12px; color: #87907d; line-height: 1.8; margin: 15px 0 23px; }
+.field-label { display: block; font-size: 11px; color: #56644f; font-weight: 600; margin: 19px 0; }
+.field-label>span { color: #9ca38f; font-size: 10px; margin-left: 3px; font-weight: 400; }
+.field-label input, .field-label textarea, .field-label select { width: 100%; display: block; border: 1px solid #dce1d1; background: #fffefa; border-radius: 6px; padding: 11px 12px; margin-top: 8px; color: var(--ink); font-weight: 400; font-size: 12px; line-height: 1.5; }
+.field-label input::placeholder, .field-label textarea::placeholder { color: #a0a794; }
+.field-label textarea { resize: vertical; }
+.privacy-note { font-size: 10px; color: #8f9882; line-height: 1.6; display: flex; gap: 7px; align-items: flex-start; margin: 0 0 20px; }
+.privacy-note svg { flex-shrink: 0; margin-top: 2px; }
+.notice { padding: 12px 14px; border-radius: 6px; font-size: 12px; line-height: 1.6; margin: 12px 0; background: #fae7df; border: 1px solid #efcabc; color: #994e33; }
+.notice.info { background: #ecf0e5; border-color: #dce4cf; color: #768466; }
+.spin { animation: spin 1.1s linear infinite; }
+.how-step { display: flex; align-items: flex-start; gap: 17px; margin: 24px 0; }
+.how-step>svg { color: var(--orange); margin-top: 4px; flex-shrink: 0; width: 21px; }
+.how-step h3 { font-size: 14px; margin: 0 0 6px; font-weight: 500; }
+.how-step p { margin: 0; font-size: 12px; line-height: 1.7; color: #89927e; }
+.muted { color: #a7ac9c; }
