@@ -33,3 +33,15 @@ test('gallery previews include real branches and omit root and identity fields',
   assert.equal(map.owner_hash, undefined);
   assert.equal(map.nodes, undefined);
 });
+
+test('branch titles and text participate in category-scoped literal search', async () => {
+  for (const term of ['the giant SQUID', 'falling particles']) {
+    const q = 'q=' + encodeURIComponent(term);
+    const nature = await (await list('category=Nature&' + q)).json();
+    assert.ok(nature.maps.some((map: MapSummary) => map.id === 'deep-ocean'));
+    const history = await (await list('category=History&' + q)).json();
+    assert.ok(!history.maps.some((map: MapSummary) => map.id === 'deep-ocean'));
+  }
+  const wildcard = await (await list('q=the%20giant%20s_ui%25')).json();
+  assert.ok(!wildcard.maps.some((map: MapSummary) => map.id === 'deep-ocean'));
+});
