@@ -37,13 +37,11 @@ export async function listMaps(
     ORDER BY m.updated_at DESC, m.id LIMIT $${pageSize} OFFSET $${start}`,
     params,
   );
-  const maps = rows
-    .slice(0, filters.limit)
-    .map((row) => ({
-      ...mapFields(row, owner),
-      nodeCount: Number(row.node_count),
-      previewTitles: row.preview_titles,
-    }));
+  const maps = rows.slice(0, filters.limit).map((row) => ({
+    ...mapFields(row, owner),
+    nodeCount: Number(row.node_count),
+    previewTitles: row.preview_titles,
+  }));
   return { maps, hasMore: rows.length > filters.limit };
 }
 export async function getMap(id: string, owner: string | null): Promise<TopicMap> {
