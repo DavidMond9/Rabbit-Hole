@@ -2,45 +2,57 @@ import { useEffect, useState } from "react";
 import { api } from "@/components/shared";
 import type { MapSummary } from "@/lib/types";
 import { filterParams, type Filters } from "./filters";
+import { mergePage, pageUrl } from "./paging";
 
-interface Results {
-  query: string;
+interface Page {
   maps: MapSummary[];
+  hasMore: boolean;
+}
+interface Results extends Page {
+  query: string;
+  offset: number;
   loading: boolean;
   error: string;
 }
 
 function initial(query: string): Results {
-  return { query, maps: [], loading: true, error: "" };
+  return { query, maps: [], offset: 0, hasMore: false, loading: true, error: "" };
 }
 
 export function useMaps(filters: Filters) {
   const query = filterParams(filters).toString();
   const [state, setState] = useState(() => initial(query));
-  const [attempt, setAttempt] = useState(0);
   const wait = filters.search.trim() ? 250 : 0;
 
+  useEffect(() => setState(initial(query)), [query]);
+
   useEffect(() => {
+    if (!state.loading || state.query !== query) return;
     const controller = new AbortController();
     const { signal } = controller;
-    setState(initial(query));
     const timer = window.setTimeout(async () => {
       try {
-        const { maps } = await api<{ maps: MapSummary[] }>(`/api/maps?${query}`, { signal });
-        if (!signal.aborted) setState({ query, maps, loading: false, error: "" });
+        const page = await api<Page>(pageUrl(query, state.offset), { signal });
+        if (!signal.aborted) setState({ ...state, ...mergePage(state, page), loading: false, error: "" });
       } catch (reason) {
         if (!signal.aborted) setState({
-          query, maps: [], loading: false,
+          ...state, loading: false,
           error: reason instanceof Error ? reason.message : "Unable to load maps.",
         });
       }
-    }, wait);
+    }, state.offset ? 0 : wait);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query, wait, attempt]);
+  }, [query, wait, state]);
 
   // Never display private workspace results under the public discovery tab.
-  return { ...(state.query === query ? state : initial(query)), retry: () => setAttempt(n => n + 1) };
+  const current = state.query === query ? state : initial(query);
+  return {
+    ...current,
+    loading: current.loading && !current.maps.length,
+    loadingMore: current.loading && current.maps.length > 0,
+    loadMore: () => setState(previous => ({ ...previous, loading: true, error: "" })),
+  };
 }
