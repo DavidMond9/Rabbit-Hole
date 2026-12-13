@@ -1,7 +1,7 @@
 "use client";
 
-import { Connections } from "@/features/editor/Connections";
-import { Suggestions } from "@/features/editor/Suggestions";
+import { TopicPanel } from "@/features/editor/TopicPanel";
+
 import { centerViewport, fitViewport } from "@/features/editor/viewport";
 import { GraphCanvas } from "@/features/editor/GraphCanvas";
 import { TopicFinder } from "@/features/editor/TopicFinder";
@@ -15,11 +15,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffectEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  ArrowUpRight,
   Check,
   ChevronRight,
   Compass,
-  ExternalLink,
   GitBranch,
   Globe2,
   LockKeyhole,
@@ -33,7 +31,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { api, colors, Logo, Modal, Notice, Spinner } from "@/components/shared";
+import { api, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapNode, TopicMap, TopicSuggestion } from "@/lib/types";
 
 type NodeForm = { title: string; description: string; sourceUrl: string };
@@ -177,7 +175,7 @@ export default function MapPage() {
     setZoom(next);
   }
 
-  function useSuggestion(suggestion: TopicSuggestion) {
+  function connectSuggestion(suggestion: TopicSuggestion) {
     setForm(suggestion);
     setFormError("");
     setNodeModal("add");
@@ -374,106 +372,21 @@ export default function MapPage() {
             </div>
           </div>
         </section>
-        <aside className="node-sidebar" aria-label="Selected idea details">
-          {selected && (
-            <>
-              <div className="sidebar-topline">
-                <span className="eyebrow">FOLLOW THE THREAD</span>
-                <span className="sidebar-icon">
-                  <GitBranch size={16} />
-                </span>
-              </div>
-              <span className="category-tag" style={{ background: colors[map.category] }}>
-                {map.category}
-              </span>
-              <h2 id="selected-topic" tabIndex={-1}>
-                {selected.title}
-              </h2>
-              <p className="node-description">
-                {selected.description ||
-                  "Every idea is a starting point. Add a note, find a source, or follow a connection to see where this one leads."}
-              </p>
-              {selected.sourceUrl && (
-                <a className="source-link" href={selected.sourceUrl} target="_blank" rel="noreferrer">
-                  <span className="source-icon">
-                    <Globe2 size={17} />
-                  </span>
-                  <span>
-                    <small>GO TO THE SOURCE</small>
-                    <strong>
-                      {(() => {
-                        try {
-                          return new URL(selected.sourceUrl!).hostname.replace(/^www\./, "");
-                        } catch {
-                          return "Read the source";
-                        }
-                      })()}
-                    </strong>
-                  </span>
-                  <ExternalLink size={14} />
-                </a>
-              )}
-              <Connections nodes={map.nodes} selected={selected} onSelect={selectNode} />
-              {map.isOwner ? (
-                <div className="node-actions">
-                  <button
-                    className="button orange full-width"
-                    disabled={busy}
-                    onClick={() => openNodeModal("add")}
-                  >
-                    <Plus size={16} /> Add a connection
-                  </button>
-                  <button
-                    className="button subtle full-width"
-                    disabled={busy}
-                    onClick={() => openNodeModal("edit")}
-                  >
-                    <Pencil size={14} /> Edit this idea
-                  </button>
-                </div>
-              ) : (
-                <div className="readonly-callout">
-                  <GitBranch size={19} />
-                  <p>Take this thought in your own direction.</p>
-                  <button className="button dark full-width" disabled={busy} onClick={remix}>
-                    Remix to make it yours <ArrowUpRight size={15} />
-                  </button>
-                </div>
-              )}
-              <Suggestions
-                key={selected.id + selected.title}
-                topic={selected.title}
-                editable={map.isOwner}
-                busy={busy}
-                onConnect={useSuggestion}
-              />
-              {map.isOwner && selected.parentId && (
-                <button
-                  className="delete-branch"
-                  disabled={busy}
-                  onClick={() => {
-                    setConfirmDelete("branch");
-                    setFormError("");
-                  }}
-                >
-                  <Trash2 size={13} /> Remove this branch
-                </button>
-              )}
-              <div className="sidebar-bottom">
-                <span className="author-avatar">{map.author.slice(0, 1)}</span>
-                <span>
-                  Mapped by <strong>{map.isOwner ? "you" : map.author}</strong>
-                  {map.remixOf && (
-                    <>
-                      {" "}
-                      · <Link href={`/map/${map.remixOf}`}>View original</Link>
-                    </>
-                  )}
-                </span>
-              </div>
-            </>
-          )}
-        </aside>
+        {selected && (
+          <TopicPanel
+            map={map}
+            selected={selected}
+            busy={busy}
+            selectNode={selectNode}
+            openNodeModal={openNodeModal}
+            onConnect={connectSuggestion}
+            onDelete={() => {
+              setConfirmDelete("branch");
+              setFormError("");
+            }}
+            remix={remix}
+          />
+        )}
       </div>
       {error && !share && !editMap && (
         <div className="floating-error">
