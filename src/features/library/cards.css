@@ -9,3 +9,5 @@
 .map-card .card-footer { color: #5f695b; font-size: 11px; }
 
 .explore-section .more-maps { display: flex; margin: 24px auto; }
+
+.library-actions { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; }
