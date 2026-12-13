@@ -28,7 +28,7 @@ test("a reader remixes a published branch and keeps it after the original disapp
     await expect(page.getByRole("switch")).toBeChecked();
     await reader.goto(mapPath);
     await reader.getByRole("button",{name:"Remix this map"}).click();
-    await expect(reader.getByRole("button",{name:"Share map"})).toBeVisible();
+    await expect(reader.getByRole("button",{name:"Add a connection"})).toBeVisible();
     const copyPath = new URL(reader.url()).pathname;
     expect(copyPath).not.toBe(mapPath);
     owned.push([reader,copyPath]);
