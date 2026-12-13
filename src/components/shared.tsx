@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Rabbit, X, LoaderCircle } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import type { TopicCategory } from "@/lib/types";
 
 export const categories: TopicCategory[] = ["Science", "Technology", "Culture", "History", "Nature", "Ideas"];
@@ -22,10 +22,15 @@ export function Logo({ compact = false }: { compact?: boolean }) {
 export function Spinner() { return <LoaderCircle className="spin" size={17} aria-label="Loading" />; }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close(); }, []);
-  return <dialog ref={ref} className="modal" onCancel={onClose} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <div className="modal-heading"><h2>{title}</h2><button onClick={onClose} className="icon-button" aria-label="Close dialog"><X size={20} /></button></div>{children}
+  return <dialog ref={ref} className="modal" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => {
+    if (event.target !== event.currentTarget) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
+  }}>
+    <div className="modal-heading"><h2 id={titleId}>{title}</h2><button onClick={onClose} className="icon-button" aria-label="Close dialog"><X size={20} /></button></div>{children}
   </dialog>;
 }
 
