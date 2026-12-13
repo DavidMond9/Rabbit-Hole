@@ -15,7 +15,10 @@ export async function POST(request: NextRequest) {
         return { map: await restore(owner!, backup) };
       } catch (error) {
         if (error instanceof z.ZodError) {
-          throw new ApiError(400, "Choose a valid Rabbit Hole JSON export with one connected topic tree.");
+          throw new ApiError(
+            400,
+            "Choose a valid Rabbit Hole JSON export with one connected topic tree.",
+          );
         }
         throw error;
       }
