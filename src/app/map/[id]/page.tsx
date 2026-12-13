@@ -7,7 +7,7 @@ import { GraphCanvas } from "@/features/editor/GraphCanvas";
 import { TopicFinder } from "@/features/editor/TopicFinder";
 import "@/features/editor/editor.css";
 import { branchSize, linkedTopic } from "@/features/editor/navigation";
-import { ExportMenu } from "@/features/editor/ExportMenu";
+import { MapHeader } from "@/features/editor/MapHeader";
 import { ShareDialog } from "@/features/editor/ShareDialog";
 import { DetailsDialog } from "@/features/editor/DetailsDialog";
 import Link from "next/link";
@@ -16,18 +16,14 @@ import { useEffectEvent, useEffect, useLayoutEffect, useRef, useState } from "re
 import {
   ArrowLeft,
   Check,
-  ChevronRight,
   Compass,
   GitBranch,
-  Globe2,
-  LockKeyhole,
   LocateFixed,
   Maximize,
   Minus,
   MousePointer2,
   Pencil,
   Plus,
-  Share2,
   Trash2,
   X,
 } from "lucide-react";
@@ -266,52 +262,15 @@ export default function MapPage() {
 
   return (
     <div className="map-app">
-      <header className="map-header">
-        <div className="map-header-left">
-          <Logo compact />
-          <span className="header-separator" />
-          <Link href="/" className="back-link">
-            <ArrowLeft size={15} /> Discover
-          </Link>
-          <ChevronRight size={13} className="muted" />
-          <span className="map-header-title">{map.title}</span>
-          <span className="visibility-label">
-            {map.isPublic ? (
-              <>
-                <Globe2 size={12} /> Public
-              </>
-            ) : (
-              <>
-                <LockKeyhole size={12} /> Private
-              </>
-            )}
-          </span>
-        </div>
-        <div className="map-header-actions">
-          <ExportMenu map={map} />
-          <button
-            className={map.isOwner ? "button subtle small" : "icon-button"}
-            disabled={busy}
-            onClick={() => {
-              setError("");
-              setShare(true);
-            }}
-            aria-label="Share map"
-          >
-            <Share2 size={15} />
-            {map.isOwner && <span>Share map</span>}
-          </button>
-          {!map.isOwner && (
-            <button className="button orange small" disabled={busy} onClick={remix}>
-              {busy ? <Spinner /> : <GitBranch size={15} />}
-              <span>Remix this map</span>
-            </button>
-          )}
-          <Link className="avatar-button" href="/?scope=mine" aria-label="Back to your workspace">
-            {map.isOwner ? "Y" : map.author.slice(0, 1)}
-          </Link>
-        </div>
-      </header>
+      <MapHeader
+        map={map}
+        busy={busy}
+        remix={remix}
+        onShare={() => {
+          setError("");
+          setShare(true);
+        }}
+      />
       <div className="map-body">
         <section className="map-workspace" aria-label="Interactive topic map">
           <div className="map-heading-overlay">
