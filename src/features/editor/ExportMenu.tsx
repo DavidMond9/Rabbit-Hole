@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download } from "lucide-react";
 import { Modal } from "@/components/shared";
 import type { TopicMap } from "@/lib/types";
-import { exportJSON, exportName } from "./exports";
+import { exportJSON, exportName, exportMarkdown } from "./exports";
 
 export function ExportMenu({ map }: { map: TopicMap }) {
   const [open, setOpen] = useState(false);
@@ -24,6 +24,10 @@ export function ExportMenu({ map }: { map: TopicMap }) {
       <p className="modal-description">Download all {map.nodes.length} topics, notes and source links. Exporting keeps your sharing settings unchanged.</p>
       <button className="button dark full-width" onClick={() => download(exportJSON(map), "application/json", ".json")}>
         Download JSON
+      </button>
+      <button className="button subtle full-width" style={{ marginTop: 10 }}
+        onClick={() => download(exportMarkdown(map), "text/markdown", ".md")}>
+        Download Markdown outline
       </button>
     </Modal>}
   </>;
