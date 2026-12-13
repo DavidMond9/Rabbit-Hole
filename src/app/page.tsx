@@ -1,36 +1,19 @@
 "use client";
 
+import { useMaps } from "@/features/library/useMaps";
 import { useFilters } from "@/features/library/useFilters";
 import { HeroMap } from "@/features/library/HeroMap";
 import { MapCard } from "@/features/library/MapCard";
 import { CreateMap } from "@/features/library/CreateMap";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, ArrowUpRight, Search, Plus, GitBranch, Compass, ArrowDown, Share2 } from "lucide-react";
-import { api, categories, Logo, Modal, Notice } from "@/components/shared";
-import type { MapSummary } from "@/lib/types";
+import { categories, Logo, Modal, Notice } from "@/components/shared";
 
 export default function Home() {
   const { scope, category, search, setSearch, setCategory, changeScope } = useFilters();
-  const [maps, setMaps] = useState<MapSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { maps, loading, error, retry } = useMaps({ scope, category, search });
   const [create, setCreate] = useState(false);
   const [about, setAbout] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const timeout = setTimeout(async () => {
-      setLoading(true); setError("");
-      const params = new URLSearchParams({ scope });
-      if (category !== "All topics") params.set("category", category);
-      if (search.trim()) params.set("q", search.trim());
-      try { const data = await api<{ maps: MapSummary[] }>(`/api/maps?${params}`, { signal: controller.signal }); setMaps(data.maps); }
-      catch (e) { if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Unable to load maps."); }
-      finally { if (!controller.signal.aborted) setLoading(false); }
-    }, search ? 250 : 0);
-    return () => { clearTimeout(timeout); controller.abort(); };
-  }, [scope, category, search]);
-
 
   return <>
     <header className="site-header"><div className="header-inner"><Logo/><nav aria-label="Main navigation"><button className={scope === "discover" ? "nav-link active" : "nav-link"} onClick={() => changeScope("discover")}>Discover</button><button className={scope === "mine" ? "nav-link active" : "nav-link"} onClick={() => changeScope("mine")}>My maps</button><button className="nav-link how-link" onClick={() => setAbout(true)}>How it works <ArrowUpRight size={13}/></button></nav><button className="button dark header-create" onClick={() => setCreate(true)}><Plus size={16}/> New rabbit hole</button></div></header>
@@ -38,7 +21,7 @@ export default function Home() {
       {scope === "discover" ? <section className="hero"><div className="hero-copy"><div className="eyebrow"><span className="little-star">✳</span> FOR THE ENDLESSLY CURIOUS</div><h1>Follow your curiosity.<br/><em>See where it leads.</em></h1><p>The best discoveries start with a simple question.<br className="desktop-break"/> Explore connected ideas, map your own rabbit holes,<br className="desktop-break"/> and find something you didn’t know you were looking for.</p><div className="hero-actions"><button className="button orange" onClick={() => setCreate(true)}>Start a rabbit hole <ArrowRight size={17}/></button><a href="#explore" className="text-button">Take a look around <ArrowDown size={15}/></a></div><div className="hero-caption"><span className="small-orbit">↗</span> No destination required. Just curiosity.</div></div><HeroMap/></section> : <section className="workspace-intro"><div className="eyebrow">YOUR CORNER OF THE INTERNET</div><h1>A place for your<br/><em>unfinished questions.</em></h1><p>Your maps are saved to this browser’s private workspace. Keep using this browser to return to them; account sync is coming later.</p></section>}
       <section className="explore-section" id="explore"><div className="section-heading"><div><div className="eyebrow section-kicker">{scope === "mine" ? "KEEP THE THREAD GOING" : "A FEW PLACES TO GET LOST"}</div><h2>{scope === "mine" ? "Your rabbit holes" : "Find your next rabbit hole"}<span className="hand-star">✳</span></h2></div><label className="search-box"><Search size={17}/><input aria-label="Search maps" maxLength={120} placeholder="Find a topic, follow a thought…" value={search} onChange={event => setSearch(event.target.value)}/><kbd>↵</kbd></label></div>
       <div className="filter-row" aria-label="Filter by category">{["All topics", ...categories].map(item => <button key={item} className={`filter-chip ${category === item ? "selected" : ""}`} onClick={() => setCategory(item)} aria-pressed={category === item}>{item === "All topics" && <Compass size={14}/>} {item}</button>)}<span className="result-count">{loading ? "Finding connections…" : `${maps.length} ${maps.length === 1 ? "map" : "maps"} to explore`}</span></div>
-      {error && <Notice message={error}/>}
+      {error && <div><Notice message={error}/><button className="text-button" onClick={retry}>Try again</button></div>}
       <div className="map-grid">{loading ? [0,1,2].map(i => <div key={i} className="map-card skeleton-card"><div className="skeleton-image"/><div className="skeleton-line"/><div className="skeleton-line short"/></div>) : maps.map((map, index) => <MapCard key={map.id} map={map} index={index}/>)}</div>
       {!loading && !error && maps.length === 0 && <div className="empty-state"><Compass size={35}/><h3>{scope === "mine" ? "Your next discovery starts here." : "A little further off the beaten path."}</h3><p>{scope === "mine" ? "Start with a question. Add a connection. See what grows." : "No maps match these filters. Try another topic, or make the first one."}</p><button className="button dark" onClick={() => setCreate(true)}><Plus size={16}/> Create a map</button></div>}
       </section>
