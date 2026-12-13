@@ -17,7 +17,6 @@ import {
   ArrowLeft,
   Check,
   Compass,
-  GitBranch,
   LocateFixed,
   Maximize,
   Minus,
@@ -30,7 +29,7 @@ import {
 import { api, Logo, Modal, Notice, Spinner } from "@/components/shared";
 import type { MapNode, TopicMap, TopicSuggestion } from "@/lib/types";
 
-type NodeForm = { title: string; description: string; sourceUrl: string };
+import { NodeDialog, type NodeForm } from "@/features/editor/NodeDialog";
 const blankForm: NodeForm = { title: "", description: "", sourceUrl: "" };
 
 export default function MapPage() {
@@ -362,56 +361,16 @@ export default function MapPage() {
         </div>
       )}
       {nodeModal && (
-        <Modal
-          title={nodeModal === "add" ? "One thought leads to…" : "Give this idea a little more shape."}
-          onClose={() => {
-            if (!busy) setNodeModal(null);
-          }}
-        >
-          <p className="modal-description">
-            {nodeModal === "add"
-              ? `Add a connection to “${selected?.title}”.`
-              : "Add context and a source so others can follow your thinking."}
-          </p>
-          <form onSubmit={saveNode}>
-            <label className="field-label">
-              Idea
-              <input
-                autoFocus
-                required
-                maxLength={120}
-                value={form.title}
-                placeholder="What’s the connection?"
-                onChange={(event) => setForm({ ...form, title: event.target.value })}
-              />
-            </label>
-            <label className="field-label">
-              Notes <span>optional</span>
-              <textarea
-                rows={4}
-                maxLength={3000}
-                value={form.description}
-                placeholder="What makes this interesting?"
-                onChange={(event) => setForm({ ...form, description: event.target.value })}
-              />
-            </label>
-            <label className="field-label">
-              Source link <span>optional</span>
-              <input
-                type="url"
-                maxLength={2048}
-                placeholder="https://…"
-                value={form.sourceUrl}
-                onChange={(event) => setForm({ ...form, sourceUrl: event.target.value })}
-              />
-            </label>
-            {formError && <Notice message={formError} />}
-            <button className="button orange full-width" disabled={busy || !form.title.trim()}>
-              {busy ? <Spinner /> : <GitBranch size={16} />}{" "}
-              {nodeModal === "add" ? "Connect this idea" : "Save changes"}
-            </button>
-          </form>
-        </Modal>
+        <NodeDialog
+          nodeModal={nodeModal}
+          topic={selected?.title ?? ""}
+          form={form}
+          setForm={setForm}
+          formError={formError}
+          busy={busy}
+          saveNode={saveNode}
+          close={() => setNodeModal(null)}
+        />
       )}
       {share && (
         <ShareDialog
