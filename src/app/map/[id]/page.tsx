@@ -5,7 +5,7 @@ import { centerViewport, fitViewport } from "@/features/editor/viewport";
 import { GraphCanvas } from "@/features/editor/GraphCanvas";
 import { TopicFinder } from "@/features/editor/TopicFinder";
 import "@/features/editor/editor.css";
-import { linkedTopic } from "@/features/editor/navigation";
+import { branchSize, linkedTopic } from "@/features/editor/navigation";
 import { ExportMenu } from "@/features/editor/ExportMenu";
 import { ShareDialog } from "@/features/editor/ShareDialog";
 import Link from "next/link";
@@ -115,7 +115,7 @@ export default function MapPage() {
     setBusy(true); setFormError("");
     try {
       if (confirmDelete === "map") { await api(`/api/maps/${id}`, { method: "DELETE" }); router.push("/"); }
-      else { const data = await api<{ map: TopicMap }>(`/api/maps/${id}/nodes/${selected.id}`, { method: "DELETE" }); setMap(data.map); if (rootNode) selectNode(rootNode); setConfirmDelete(null); setMessage("Branch removed."); }
+      else { const data = await api<{ map: TopicMap }>(`/api/maps/${id}/nodes/${selected.id}`, { method: "DELETE" }); setMap(data.map); const parent = data.map.nodes.find(node => node.id === selected.parentId) ?? rootNode; if (parent) selectNode(parent); setConfirmDelete(null); setMessage("Branch removed."); }
     } catch (e) { setFormError(e instanceof Error ? e.message : "Unable to delete."); }
     finally { setBusy(false); }
   }
@@ -167,7 +167,22 @@ export default function MapPage() {
     {share && <ShareDialog map={map} busy={busy} error={error}
       onToggle={() => mutate(`/api/maps/${id}`, "PATCH", { isPublic: !map.isPublic })}
       onClose={() => { setShare(false); setError(""); }}/>}
-    {confirmDelete && <Modal title={confirmDelete === "branch" ? "Remove this branch?" : "Delete this rabbit hole?"} onClose={() => { if (!busy) setConfirmDelete(null); }}><p className="modal-description">{confirmDelete === "branch" ? "This idea and all connections beneath it will be removed. This cannot be undone." : "The map and all its ideas will be permanently removed. This cannot be undone."}</p>{formError && <Notice message={formError}/>}<div className="modal-actions"><button className="button subtle" onClick={() => setConfirmDelete(null)}>Keep exploring</button><button className="button danger" disabled={busy} onClick={deleteItem}>{busy ? <Spinner/> : <Trash2 size={16}/>} Delete {confirmDelete}</button></div></Modal>}
+    {confirmDelete && selected && <Modal
+      title={confirmDelete === "branch" ? "Remove this branch?" : "Delete this rabbit hole?"}
+      onClose={() => { if (!busy) setConfirmDelete(null); }}>
+      <p className="modal-description" style={{ overflowWrap: "anywhere" }}>
+        {confirmDelete === "branch"
+          ? `Removing “${selected.title}” will delete ${branchSize(map.nodes, selected.id)} topic(s), including this idea and all its descendants.`
+          : `Deleting “${map.title}” will remove all ${map.nodes.length} topic(s).`} This cannot be undone.
+      </p>
+      {formError && <Notice message={formError}/>}
+      <div className="modal-actions">
+        <button disabled={busy} className="button subtle" onClick={() => setConfirmDelete(null)}>Keep exploring</button>
+        <button className="button danger" disabled={busy} onClick={deleteItem}>
+          {busy ? <Spinner/> : <Trash2 size={16}/>} Delete {confirmDelete}
+        </button>
+      </div>
+    </Modal>}
     {editMap && <Modal title="The bigger picture." onClose={() => { if (!busy) setEditMap(false); }}><form onSubmit={async event => { event.preventDefault(); const result = await mutate(`/api/maps/${id}`, "PATCH", { title: mapTitle.trim(), description: mapDescription }); if (result) setEditMap(false); }}><label className="field-label">Map title<input required maxLength={120} value={mapTitle} onChange={event => setMapTitle(event.target.value)}/></label><label className="field-label">Description<textarea rows={4} maxLength={1000} value={mapDescription} onChange={event => setMapDescription(event.target.value)}/></label><button className="button orange full-width" disabled={busy || !mapTitle.trim()}>{busy ? <Spinner/> : <Check size={16}/>} Save map details</button><button type="button" className="delete-branch" onClick={() => { setEditMap(false); setConfirmDelete("map"); setFormError(""); }}><Trash2 size={13}/> Delete this map</button></form></Modal>}
   </div>;
 }

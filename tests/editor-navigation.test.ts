@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findTopics, linkedTopic, nextTopic } from "../src/features/editor/navigation.ts";
+import { findTopics, linkedTopic, nextTopic, branchSize } from "../src/features/editor/navigation.ts";
 
 const root = { id: "root", title: "History", description: "Café history", parentId: null, sourceUrl: null, x: 0, y: 0 };
 const child = { ...root, id: "a", parentId: "root", title: "Cafés" };
@@ -28,4 +28,11 @@ test("keyboard traversal respects branch boundaries and the home shortcut", () =
   assert.equal(nextTopic(graph, grandchild, "ArrowLeft"), child);
   assert.equal(nextTopic(graph, grandchild, "Home"), root);
   assert.equal(nextTopic(graph, child, "Tab"), undefined);
+});
+
+test("delete preview excludes siblings and counts descendants regardless of record order", () => {
+  const graph = [{ ...child, id: "grandchild", parentId: "a" }, ...nodes, { ...child, id: "b" }];
+  assert.equal(branchSize(graph, "root"), 4);
+  assert.equal(branchSize(graph, "a"), 2);
+  assert.equal(branchSize(graph, "b"), 1);
 });

@@ -34,3 +34,18 @@ export function nextTopic(nodes: MapNode[], current: MapNode, key: string) {
     default: return undefined;
   }
 }
+
+export function branchSize(nodes: MapNode[], id: string) {
+  const children = new Map<string, string[]>();
+  for (const node of nodes) {
+    if (!node.parentId) continue;
+    const siblings = children.get(node.parentId) ?? [];
+    siblings.push(node.id);
+    children.set(node.parentId, siblings);
+  }
+  const branch = new Set([id]);
+  for (const parent of branch) {
+    for (const child of children.get(parent) ?? []) branch.add(child);
+  }
+  return branch.size;
+}
