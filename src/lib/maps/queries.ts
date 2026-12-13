@@ -16,9 +16,9 @@ export async function listMaps(owner: string | null, filters: MapFilters): Promi
   const where = [filters.scope === 'mine' ? `m.owner_hash=$${params.push(owner)}` : 'm.is_public=true'];
   if (filters.q) {
     const p = params.push(`%${filters.q.replace(/[\\%_]/g, '\\$&')}%`);
-    where.push(`(m.title ILIKE ${p} OR m.description ILIKE ${p} OR EXISTS (
+    where.push(`(m.title ILIKE $${p} OR m.description ILIKE $${p} OR EXISTS (
       SELECT 1 FROM nodes hit WHERE hit.map_id=m.id
-      AND (hit.title ILIKE ${p} OR hit.description ILIKE ${p})
+      AND (hit.title ILIKE $${p} OR hit.description ILIKE $${p})
     ))`);
   }
   if (filters.category) where.push(`m.category=$${params.push(filters.category)}`);
@@ -30,7 +30,7 @@ export async function listMaps(owner: string | null, filters: MapFilters): Promi
         WHERE n.map_id=m.id AND parent_id IS NOT NULL
         ORDER BY created_at, id LIMIT 4) AS preview_titles
     FROM maps m WHERE ${where.join(' AND ')}
-    ORDER BY m.updated_at DESC, m.id LIMIT ${pageSize} OFFSET ${start}`, params);
+    ORDER BY m.updated_at DESC, m.id LIMIT $${pageSize} OFFSET $${start}`, params);
   const maps = rows.slice(0, filters.limit)
     .map(row => ({ ...mapFields(row, owner), nodeCount: Number(row.node_count), previewTitles: row.preview_titles }));
   return { maps, hasMore: rows.length > filters.limit };
